@@ -131,7 +131,8 @@ export function makeFlow([orders, order], loops) {
       for (let n = 0; n < sparks.count; n += 1) {
         const t = (clock * 0.09 - Math.floor(n / 7) * 0.5 - (n % 7) * 0.0045 + 10) % 1;
         path.getPointAt(t, dot);
-        place.makeScale(...Array(3).fill(strength * (1 - (n % 7) * 0.12)));
+        const size = strength * (1 - (n % 7) * 0.12);
+        place.makeScale(size, size, size * 0.5); // flat enough to pass under the cards, as the line does
         place.setPosition(dot.x, dot.y, 0.0);
         sparks.setMatrixAt(n, place);
       }
