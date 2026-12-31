@@ -1,12 +1,160 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-root="./">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>BDX: show it once</title>
-  <meta name="description" content="BDX records how a job is done on a website or in a Windows program, plays it back and builds a Python bot from it.">
+  <meta name="description" content="BDX records how a job is done on a website or in a Windows program, plays it back and builds a Python bot that does it again. Free for Windows.">
+  <meta name="theme-color" content="#d91c36">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
-  <main><h1>Show it once.</h1></main>
+  <div id="ground"></div>
+  <div id="flood"></div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <header class="bar">
+    <a class="logo" href="./" aria-label="BDX, start of the page"><img src="/src/assets/logo.webp" alt="BDX" width="157" height="96"></a>
+    <a class="wide" href="#films">Films</a>
+    <a class="wide" href="#ways">Capture</a>
+    <a href="./documentation/">Documentation</a>
+    <a class="get" href="#download">Download</a>
+  </header>
+
+  <main>
+    <section class="scene hero">
+      <h1 class="stay"><span>Show it</span> <span>once.</span></h1>
+      <div class="stay">
+        <div class="hold">
+          <p>BDX records how you do a job on a website or in a Windows program. Then it plays the job back, and builds a Python bot that does it from now on.</p>
+          <div class="doors">
+            <a class="press" data-get="full" href="https://github.com/Dulaj007/bdx-app/releases/latest">Download for Windows</a>
+            <a class="press" href="#films">Watch it work</a>
+          </div>
+          <small>Free. Nothing to install, no account.</small>
+        </div>
+      </div>
+      <img class="still" src="/src/assets/stills/hero.webp" width="650" height="1093" loading="lazy" alt="BDX as a small recorder: its window on the front, and a big red button below it">
+    </section>
+
+    <section class="scene press-it">
+      <div class="stay">
+        <div class="hold say">
+          <h2>Press record.</h2>
+          <p>BDX sits beside your window. Say where the job starts, press the big button, and work as you always do.</p>
+        </div>
+        <img class="still" src="/src/assets/stills/press.webp" width="679" height="1100" loading="lazy" alt="The recorder after its red button was pressed: the window says Recording">
+      </div>
+    </section>
+
+    <section class="scene capture">
+      <div class="stay">
+        <div class="hold say">
+          <h2>Do the job. It takes the notes.</h2>
+          <ol class="turns">
+            <li class="on"><h3>Type into a box</h3><div><p>BDX notes which box it was. What you typed is never kept.</p></div></li>
+            <li><h3>Press a button</h3><div><p>Known by its name and its place in the page, so it is found again on another day.</p></div></li>
+            <li><h3>Pick a row</h3><div><p>“The row where Order # is …”, wherever that row stands next time.</p></div></li>
+            <li><h3>Finish the job</h3><div><p>Four notes, and you wrote none of them.</p></div></li>
+          </ol>
+        </div>
+        <img class="still" src="/src/assets/stills/site.webp" width="1200" height="647" loading="lazy" alt="A website with its Search button lifted and framed, and the note Clicked Search on its way to the recorder">
+      </div>
+    </section>
+
+    <section class="scene inside">
+      <div class="stay">
+        <div class="hold say">
+          <h2>What is in there</h2>
+          <ol class="turns">
+            <li class="on"><h3>A privacy check, first</h3><div><p>Typed values never get through. Words on the screen that look like personal details are left out too.</p></div></li>
+            <li><h3>An eye for buttons</h3><div><p>It reads the page of a website and asks Windows about a program. When neither has a name for a thing, it goes by the picture.</p></div></li>
+            <li><h3>A map of the job</h3><div><p>Every capture is a card on it, with the screen it was made on.</p></div></li>
+            <li><h3>A bot builder</h3><div><p>It turns the cards into a small Python project.</p></div></li>
+          </ol>
+        </div>
+        <img class="still" src="/src/assets/stills/inside.webp" width="1131" height="1100" loading="lazy" alt="The recorder taken apart: front, screen, a yellow privacy plate, a blue capture board, a violet map plate and the pages of the bot">
+      </div>
+    </section>
+
+    <section class="scene map">
+      <div class="stay">
+        <div class="hold say">
+          <h2>See the whole job.</h2>
+          <p>Drag a card to another place, skip one, or add a branch for the pop-up that only comes on some days.<span data-since="0.2.14"> Draw a line back, and a part is done again: three times, or until something shows.</span></p>
+        </div>
+        <img class="still" src="/src/assets/stills/map.webp" width="1200" height="622" loading="lazy" alt="Ten cards joined by a line, with small screens standing behind the first card of each step">
+      </div>
+    </section>
+
+    <section class="scene build">
+      <div class="stay">
+        <div class="hold say">
+          <h2>Get a bot you can read.</h2>
+          <p>One press on Build. Each step is a short Python file with your clicks as its comments, and it runs on its own, without BDX.</p>
+        </div>
+        <img class="still" src="/src/assets/stills/code.webp" width="1200" height="589" loading="lazy" alt="Three short Python files, one for each step">
+      </div>
+    </section>
+
+    <section class="cinema" id="films">
+      <h2>Two jobs, filmed for real.</h2>
+      <p>The real BDX and a real mouse, at normal speed. Only the website and the program are made up, so you can see all of it.</p>
+      <div class="pick" role="group" aria-label="Which film">
+        <button type="button" data-film="web" aria-pressed="true">On a website</button>
+        <button type="button" data-film="desktop" aria-pressed="false">In a Windows program</button>
+      </div>
+      <div class="film" data-label="BDX records a job on a website, plays it back and builds its bot">
+        <video controls muted playsinline preload="none" poster="./demos/web/film.webp" src="./demos/web/film.mp4" width="1600" height="900"></video>
+      </div>
+      <p class="cinema-more"><a href="./documentation/">Read the code of both bots, or try them yourself</a></p>
+    </section>
+
+    <section class="plain" id="ways">
+      <h2>Seven ways to point at a thing.</h2>
+      <p>One is always on. The other six are for screens that keep their buttons to themselves: remote desktops, old programs, pictures of buttons.</p>
+      <!-- show:ways 3 -->
+      <p class="plain-more"><a href="./documentation/">Every button of BDX is shown like this in the documentation</a></p>
+    </section>
+
+    <section class="plain get-it" id="download">
+      <h2>Free for Windows 10 and 11.</h2>
+      <div class="boxes">
+        <article class="first">
+          <h3>BDX, everything in it</h3>
+          <p>For websites and Windows programs. Take this one if you are not sure.</p>
+          <a class="press" data-get="full" href="https://github.com/Dulaj007/bdx-app/releases/latest">Download <span data-mb="full"></span></a>
+        </article>
+        <article>
+          <h3>BDX, small</h3>
+          <p>For Windows programs. Websites need one more download, which BDX offers when you first record one.</p>
+          <a class="press" data-get="small" href="https://github.com/Dulaj007/bdx-app/releases/latest">Download <span data-mb="small"></span></a>
+        </article>
+        <ol>
+          <li><b>Unzip it</b> anywhere: your desktop, a USB stick, a shared folder.</li>
+          <li><b>Open BDX.exe.</b> If Windows asks, choose “More info”, then “Run anyway”.</li>
+          <li><b>That is all.</b> No setup, no admin rights, and no internet needed after the download.</li>
+        </ol>
+      </div>
+      <p class="plain-more">What you record stays on your computer, in Documents\BDX.</p>
+    </section>
+
+    <section class="end">
+      <h2><span>Your</span> <span>turn.</span></h2>
+      <div class="hold">
+        <p>Unzip it, open BDX.exe and press the red button.</p>
+        <a class="press" data-get="full" href="https://github.com/Dulaj007/bdx-app/releases/latest">Download BDX <span data-version></span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Developed by <a href="https://ydulaj.com">Yasitha Dulaj</a></span>
+    <a href="./documentation/">Documentation</a>
+    <a href="https://github.com/Dulaj007/bdx-app">GitHub</a>
+    <a href="https://github.com/Dulaj007/bdx-app/blob/main/CHANGELOG.md">What is new</a>
+  </footer>
+
+  <script type="module" src="/src/landing/main.js"></script>
 </body>
 </html>
