@@ -66,6 +66,8 @@ test("a part of the film starts there, and says what happens", async ({ page }) 
   await part.click();
   await expect(part).toHaveClass(/on/);
   await expect(page.locator(".film-says")).toContainText("Picture");
+  await expect.poll(() => page.locator(".film video").evaluate((film) => film.currentTime), { timeout: 20_000 }).toBeGreaterThan(30);
+  await expect(part).toHaveClass(/on/);
 });
 
 test("the search finds a button, and its demo plays", async ({ page }) => {
