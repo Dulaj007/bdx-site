@@ -54,4 +54,5 @@ jobs:
         with:
           name: film-${{ matrix.job }}
           path: made
+          include-hidden-files: true
           retention-days: 14
