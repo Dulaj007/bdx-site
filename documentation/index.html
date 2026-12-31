@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>BDX documentation: every button, with demos</title>
   <meta name="description" content="Every button and every way to capture in BDX, each with a small demo, and how to get started with websites and Windows programs.">
-  <meta name="theme-color" content="#9db7ff">
+  <meta name="theme-color" content="#f5f5f7">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="canonical" href="%SITE%/documentation/">
@@ -14,12 +14,12 @@
   <meta property="og:title" content="BDX documentation">
   <meta property="og:description" content="Every button and every way to capture in BDX, each with a small demo, and two finished bots to try.">
   <meta property="og:image" content="%SITE%/social.jpg">
-  <meta property="og:image:alt" content="The words: Show it once. Beside them BDX as a small recorder with a big red button.">
+  <meta property="og:image:alt" content="The words: Show it once. Below them BDX’s window with its big red button.">
   <meta name="twitter:card" content="summary_large_image">
 </head>
 <body class="docs">
   <header class="bar">
-    <a class="logo" href="../" aria-label="BDX, the front page"><img src="/src/assets/logo.webp" alt="BDX" width="157" height="96"></a>
+    <a class="name" href="../" aria-label="BDX, the front page">BDX</a>
     <button type="button" class="open-contents" aria-expanded="false" aria-controls="contents">Contents</button>
     <a class="wide" href="#web">Get started</a>
     <a class="wide" href="#window">Every button</a>
@@ -29,13 +29,12 @@
 
   <div class="head">
     <h1>Documentation</h1>
-    <div class="head-side">
-      <p>Everything BDX can do, shown while you read. The demos play by themselves, and a click on a name plays it again.</p>
-      <div class="finder">
-        <label class="hidden-words" for="find">Find a button</label>
-        <input id="find" type="search" placeholder="Find a button, a key or a word" autocomplete="off" spellcheck="false">
-        <ul id="found" hidden></ul>
-      </div>
+    <p>Everything BDX can do, shown while you read. The demos play by themselves, and a click on a name plays it again.</p>
+    <div class="finder">
+      <label class="hidden-words" for="find">Find a button</label>
+      <input id="find" type="search" placeholder="Find a button, a key or a word" autocomplete="off" spellcheck="false">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg>
+      <ul id="found" hidden></ul>
     </div>
   </div>
 
@@ -161,7 +160,7 @@
 
       <section id="keys">
         <h2>Keys</h2>
-        <table class="plain">
+        <table class="key-table">
           <thead><tr><th>Press</th><th>What it does</th><th>Where</th></tr></thead>
           <tbody>
             <tr><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>P</kbd></td><td>Pause, and go on</td><td>Anywhere, while recording</td></tr>
