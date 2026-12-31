@@ -1,7 +1,7 @@
 // The stage: one picture for every position of the page. Everything on it follows the scroll; nothing plays by itself except the light on the map.
 import {
   Color, DirectionalLight, Group, Mesh, MeshBasicMaterial, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene,
-  SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer,
+  SRGBColorSpace, Texture, Vector3, WebGLRenderer,
 } from "three";
 import { makeFlow } from "./flow.js";
 import { BUILD_STAYS, INSIDE, STEP } from "./moments.js";
@@ -10,8 +10,6 @@ import { BUTTON, HEIGHT, makeRecorder } from "./recorder.js";
 import { makeSite } from "./site.js";
 import { at, between, clamp, mix } from "./track.js";
 
-const PICTURES = import.meta.glob("../assets/landing/*.webp", { eager: true, query: "?url", import: "default" });
-const url = (name) => PICTURES[`../assets/landing/${name}.webp`];
 const FAR = 15;
 const LAYERS = ["privacy", "capture", "map", "bot"];
 
@@ -36,30 +34,34 @@ function studio(renderer) {
   return made;
 }
 
-export async function makeStage(canvas, { loops }) {
+const rest = () => new Promise((done) => { if (window.requestIdleCallback) requestIdleCallback(done, { timeout: 400 }); else setTimeout(done, 40); });
+
+export async function makeStage(canvas, pictures, { loops }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = NeutralToneMapping;
   renderer.setClearColor(0, 0);
+  await rest();  // built in parts, so the page can be read and scrolled meanwhile
   const scene = new Scene();
   scene.environment = studio(renderer);
   scene.environmentIntensity = 0.95;
+  await rest();
   const key = new DirectionalLight(0xffffff, 1.5);
   key.position.set(-4, 7, 9);
   scene.add(key);
   const camera = new PerspectiveCamera(28, 1, 0.5, 60);
 
-  const loader = new TextureLoader();
-  const picture = async (name) => {
-    const texture = await loader.loadAsync(url(name));
+  const [ready, s0, s1, s2, s3, s4, orders, order] = (await pictures).map((picture) => {
+    const texture = new Texture(picture);
     texture.colorSpace = SRGBColorSpace;
     texture.anisotropy = 8;
+    texture.needsUpdate = true;
     return texture;
-  };
-  const [ready, s0, s1, s2, s3, s4, orders, order] = await Promise.all(
-    ["screen-ready", "screen-0", "screen-1", "screen-2", "screen-3", "screen-4", "orders", "order"].map(picture));
+  });
   const recorder = makeRecorder([ready, s0, s1, s2, s3, s4]);
+  await rest();
   const site = makeSite([orders, order]);
+  await rest();
   const flow = makeFlow([orders, order], loops);
   const fall = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: shadow(), transparent: true, depthWrite: false, toneMapped: false }));
   const hand = new Group();  // turns a little with the mouse
@@ -81,6 +83,10 @@ export async function makeStage(canvas, { loops }) {
     half.w = half.h * camera.aspect;
   };
   resize();
+  for (const part of [hand, fall, site.whole, flow.whole]) {
+    await rest();
+    await renderer.compileAsync(part, camera, scene);
+  }
 
   const door = new Vector3();
   const seen = new Vector3();
@@ -182,6 +188,14 @@ export async function makeStage(canvas, { loops }) {
       hand.localToWorld(seen).project(camera);
       return { x: ((seen.x + 1) / 2) * size.w, y: ((1 - seen.y) / 2) * size.h };
     },
-    drop() { renderer.dispose(); },
+    /** Give the graphics card everything that comes later, a piece at a time, so nothing stops the page when it is scrolled to. */
+    async warm() {
+      const maps = new Set();
+      scene.traverse((part) => [part.material].flat().forEach((look) => look && Object.values(look).forEach((value) => value?.isTexture && maps.add(value))));
+      for (const map of maps) {
+        await rest();
+        renderer.initTexture(map);
+      }
+    },
   };
 }

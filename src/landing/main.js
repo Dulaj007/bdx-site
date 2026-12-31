@@ -8,6 +8,7 @@ import { mount } from "../shared/demo.js";
 import { mountFilm } from "../shared/film.js";
 import { fillIn, has } from "../shared/release.js";
 import { CLICKS, INSIDE, STEP } from "./moments.js";
+import { askForPictures } from "./pictures.js";
 import { clamp } from "./track.js";
 
 fillIn();
@@ -56,8 +57,9 @@ function turnLines(s) {
 }
 
 async function start() {
+  const pictures = askForPictures();
   const [{ makeStage }, { default: Lenis }] = await Promise.all([import("./stage.js"), import("lenis"), document.fonts.load('600 40px "Archivo Variable"'), document.fonts.load('500 20px "JetBrains Mono Variable"')]);
-  const stage = await makeStage(canvas, { loops: has("0.2.14") });
+  const stage = await makeStage(canvas, pictures, { loops: has("0.2.14") });
   root.classList.add("live");
   let last = -1;
   const smooth = new Lenis({ lerp: 0.11, anchors: { offset: -90 } });
@@ -103,6 +105,7 @@ async function start() {
   requestAnimationFrame(frame);
   canvas.classList.add("ready");
   root.dataset.stage = "ready";
+  stage.warm();
 }
 
 /** Without 3D, or when less motion is asked for, the page is what it is in the HTML: words and pictures. */
