@@ -308,8 +308,10 @@ def play(app: Bdx, page: Any, film: Film, known: dict[str, str], stage: Stage) -
     page.wait_for_timeout(900)
     film.chapter("Watch it play", "BDX hides, builds the bot and runs its own code. The small player says what is being done.")
     app.press(page, "#envPlay")
+    began = time.monotonic()
+    move((620, 420))
     player = app.wait_for("player.html", 60)
-    placed, ended, began, end = stage.place is None, 0.0, time.monotonic(), time.monotonic() + 180
+    placed, ended, end = stage.place is None, 0.0, time.monotonic() + 180
     while time.monotonic() < end:
         film.look_at(player, app.window("player.html"))
         if not placed and (found := windows(stage.title, stage.kind)):

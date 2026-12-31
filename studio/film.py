@@ -32,12 +32,12 @@ class Film:
         self.watch = Watch(self.trail)
         self.raw = folder / "raw.mkv"
         self._run = subprocess.Popen(
-            [FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-f", "gdigrab", "-framerate", str(RATE), "-draw_mouse", "0", "-offset_x", "0", "-offset_y", "0",
+            [FFMPEG, "-hide_banner", "-nostats", "-y", "-f", "gdigrab", "-framerate", str(RATE), "-draw_mouse", "0", "-offset_x", "0", "-offset_y", "0",
              "-video_size", f"{size[0]}x{size[1]}", "-i", "desktop", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "12", "-pix_fmt", "yuv420p", str(self.raw)],
-            stdin=subprocess.PIPE)
+            stdin=subprocess.PIPE, stderr=subprocess.PIPE)
         time.sleep(2.5)
         self.watch.start()
-        self.ended = 0.0
+        self.began = self.ended = 0.0
 
     def chapter(self, name: str, says: str) -> None:
         """A new part of the film begins now."""
@@ -57,10 +57,12 @@ class Film:
         self.player_gone = time.monotonic()
 
     def cut(self) -> None:
-        """Stop filming."""
+        """Stop filming. What ffmpeg says of its input has the moment of the first picture, on the clock of the wall."""
         self.ended = time.monotonic()
         self.watch.over = True
-        self._run.communicate(b"q", timeout=60)
+        said = self._run.communicate(b"q", timeout=60)[1].decode("utf-8", "replace")
+        self.began = float(re.search(r"start: (\d+\.\d+)", said).group(1)) - time.time() + time.monotonic()
+        print(f"filming began {self.ended - self.began:.2f} s before the end; the film is {self._length(self.raw):.2f} s", flush=True)
 
     def _length(self, path: Path) -> float:
         told = subprocess.run([FFMPEG, "-hide_banner", "-i", str(path)], capture_output=True, text=True, check=False).stderr
@@ -69,8 +71,7 @@ class Film:
 
     def finish(self, about: dict[str, Any]) -> None:
         """The film a browser can play, its first picture and its chapters."""
-        length = self._length(self.raw)
-        began = self.ended - length
+        began = self.began
         chapters = [{"at": max(0, round(at - began, 2)), "name": name, "says": says} for at, name, says in self.chapters]
         start = chapters[0]["at"]
         inputs, steps, last = ["-ss", f"{start}", "-i", str(self.raw)], [], "0:v"
