@@ -67,3 +67,45 @@ test("a part of the film starts there, and says what happens", async ({ page }) 
   await expect(part).toHaveClass(/on/);
   await expect(page.locator(".film-says")).toContainText("Picture");
 });
+
+test("the search finds a button, and its demo plays", async ({ page }) => {
+  await page.goto("/documentation/");
+  await page.getByRole("searchbox").fill("ctrl alt p");
+  await expect(page.locator("#found a").first()).toContainText("Pause");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#window-pause")).toHaveClass(/on/);
+  await expect(page.locator("#window-pause")).toBeInViewport();
+  await page.getByRole("searchbox").fill("qqqq");
+  await expect(page.locator("#found")).toContainText("Nothing has these words");
+});
+
+test("a link to a button opens the page there", async ({ page }) => {
+  await page.goto("/documentation/#map-tilt");
+  await expect(page.locator("#map-tilt")).toBeInViewport();
+  await expect(page.locator("#map-tilt")).toHaveClass(/on/);
+});
+
+test("the files of both bots can be read", async ({ page }) => {
+  await page.goto("/documentation/");
+  await page.getByRole("button", { name: "t02_step_2.py" }).click();
+  await expect(page.locator(".code code")).toContainText('bot.web.click("search")');
+  await page.getByRole("button", { name: "Add an order, in a program" }).click();
+  await page.getByRole("button", { name: "t03_step_3.py" }).click();
+  await expect(page.locator(".code code")).toContainText("Release button");
+  for (const link of await page.locator("a[download]").all()) expect((await page.request.head(await link.evaluate((a) => a.href))).status()).toBe(200);
+});
+
+test("a step leads into the film", async ({ page }) => {
+  await page.goto("/documentation/");
+  await page.locator('#web [data-at="2"] .see').click();
+  await expect(page.locator("#web .film-parts button").nth(2)).toHaveClass(/on/);
+});
+
+test("on a phone the contents open and close", async ({ page }) => {
+  await page.setViewportSize(SIZES.phone);
+  await page.goto("/documentation/");
+  await page.getByRole("button", { name: "Contents" }).click();
+  await page.locator("#contents").getByRole("link", { name: "The flow map" }).click();
+  await expect(page.locator("#contents")).toBeHidden();
+  await expect(page.locator("#map h2")).toBeInViewport();
+});
