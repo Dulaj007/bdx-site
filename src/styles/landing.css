@@ -74,9 +74,6 @@ html:not(.live) .scene:not(.hero, .map, .build) { background: var(--ink); }
 .plain > .plain-more { max-width: none; }
 .cinema { position: relative; z-index: 3; padding: clamp(5rem, 8vw, 6.6rem) var(--edge) clamp(4rem, 8vw, 6.5rem); background: var(--ink); color: var(--white); }
 .cinema > p { margin-top: 1.2rem; max-width: 40rem; font-size: 1.15rem; color: #d5d8e2; }
-.pick { display: inline-flex; gap: .3rem; margin: 2.2rem 0 1.4rem; padding: .3rem; border-radius: 1.05rem; background: #2b2d37; }
-.pick button { min-height: 2.85rem; padding: 0 1.2rem; border-radius: .8rem; font-weight: 600; }
-.pick button[aria-pressed="true"] { background: var(--white); color: var(--ink); }
 
 .get-it .boxes { display: grid; grid-template-columns: 1.15fr 1fr 1.1fr; gap: 1.25rem; margin-top: clamp(2rem, 4vw, 3.2rem); }
 .get-it article { display: flex; flex-direction: column; align-items: flex-start; padding: 1.9rem; border-radius: 1.5rem; background: var(--white); }
@@ -96,9 +93,6 @@ html:not(.live) .scene:not(.hero, .map, .build) { background: var(--ink); }
 .end .hold { position: relative; z-index: 3; margin-top: 2.4rem; max-width: 30rem; }
 .end .hold p { font-size: 1.2rem; }
 .end .press { margin-top: 1.6rem; background: var(--white); color: var(--ink); }
-footer { z-index: 3; display: flex; flex-wrap: wrap; gap: .6rem 1.8rem; align-items: center; padding: 1.6rem var(--edge); background: var(--ink); color: var(--soft-dark); font-size: .97rem; }
-footer a { color: var(--white); }
-footer span { margin-right: auto; }
 
 @media (max-width: 60rem) {
   .get-it .boxes { grid-template-columns: 1fr; }

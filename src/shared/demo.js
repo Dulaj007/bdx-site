@@ -4,9 +4,12 @@ import { icon } from "./icons.js";
 import { has } from "./release.js";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const narrow = matchMedia("(max-width: 60rem)");
 const START = [0.5, 0.92];
 class Stopped extends Error {}
 const sleep = (ms) => new Promise((done) => { setTimeout(done, ms); });
+
+const released = (part) => part.querySelectorAll("[data-since]").forEach((e) => has(e.dataset.since) || e.remove());
 
 function toolkit(stage, [width, height], say, held) {
   let mine = 0;
@@ -69,6 +72,7 @@ function toolkit(stage, [width, height], say, held) {
       add(what, html) {
         find(what).insertAdjacentHTML("beforeend", html);
         const made = find(what).lastElementChild;
+        released(made);
         made.classList.add("came");
         made.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "instant", container: "nearest" });
         return made;
@@ -136,6 +140,22 @@ function toolkit(stage, [width, height], say, held) {
       },
       clear() { inside.querySelectorAll(".frame, .tap").forEach((e) => e.remove()); },
       hand(shown) { mouse.toggleAttribute("hidden", !shown); },
+      /** Takes hold of a place in a part and moves by so much; `move` gets how far it is, 0 to 1. */
+      async drag(what, x, y, [dx, dy], move) {
+        await t.to(what, x, y);
+        mouse.classList.add("down");
+        mouse.style.transitionDuration = "0ms";
+        const [ax, ay] = mouse.at;
+        for (let n = 1; n <= 24; n += 1) {
+          const k = (1 - Math.cos((Math.PI * n) / 24)) / 2;
+          mouse.at = [ax + dx * k, ay + dy * k];
+          mouse.style.transform = `translate(${mouse.at[0]}px, ${mouse.at[1]}px)`;
+          move(k);
+          await t.wait(33);
+        }
+        mouse.classList.remove("down");
+        await t.wait(200);
+      },
       /** A line from one part to where the mouse goes. */
       async pull(from, to, name) {
         await t.to(from);
@@ -169,7 +189,7 @@ function toolkit(stage, [width, height], say, held) {
       stage.classList.toggle("quick", quick);
       stage.innerHTML = `<div class="show-in" style="width:${width}px;height:${height}px">${html}<svg class="mouse" viewBox="0 0 24 24"><path d="M3 2l.02 17 4.600-4.300 3 6.900 3.600-1.600-3-6.700 6.300-.400L3 2Z"/></svg></div>`;
       inside = stage.firstElementChild;
-      inside.querySelectorAll("[data-since]").forEach((part) => has(part.dataset.since) || part.remove());
+      released(inside);
       mouse = inside.querySelector(".mouse");
       mouse.at = [width * START[0], height * START[1]];
       mouse.style.transform = `translate(${mouse.at[0]}px, ${mouse.at[1]}px)`;
@@ -198,7 +218,11 @@ export function mount(element, show) {
   let turn = 0;
   const kit = toolkit(stage, show.size, (text) => { said.textContent = text; }, () => held || !seen || document.hidden);
   stage.style.aspectRatio = `${width} / ${height}`;
-  new ResizeObserver(() => stage.style.setProperty("--scale", stage.clientWidth / width)).observe(stage);
+  new ResizeObserver(() => {
+    const scale = Math.min(stage.clientWidth / width, stage.clientHeight / height);
+    stage.style.setProperty("--scale", scale);
+    stage.style.setProperty("--left", `${(stage.clientWidth - width * scale) / 2}px`);
+  }).observe(stage);
 
   const stageOf = (item) => (typeof show.stage === "function" ? show.stage(item) : show.stage);
   async function play(n) {
@@ -229,15 +253,16 @@ export function mount(element, show) {
   const reading = new IntersectionObserver((entries) => {
     if (performance.now() < chosen) return;
     for (const entry of entries) if (entry.isIntersecting && seen) play(lines.indexOf(entry.target));
-  }, { rootMargin: matchMedia("(max-width: 60rem)").matches ? "-64% 0px -35% 0px" : "-42% 0px -57% 0px" });
+  }, { rootMargin: narrow.matches ? "-64% 0px -35% 0px" : "-42% 0px -57% 0px" });
+  const again = (n) => {
+    chosen = performance.now() + 900;
+    seen = true;
+    now = -1;
+    play(n);
+  };
   lines.forEach((line, n) => {
     reading.observe(line);
-    line.querySelector("button").addEventListener("click", () => {
-      chosen = performance.now() + 900;
-      seen = true;
-      now = -1;
-      play(n);
-    });
+    line.querySelector("button").addEventListener("click", () => again(n));
   });
 
   element.show = {
@@ -247,6 +272,10 @@ export function mount(element, show) {
       for (const item of items) await kit.play(stageOf(item), item.run, true).catch((error) => { throw new Error(`${show.id} › ${item.name}: ${error.message}`); });
       now = -1;
     },
-    play,
+    /** Go to a line and play it, for a link that leads to it. */
+    open(line) {
+      line.scrollIntoView({ block: narrow.matches ? "start" : "center", behavior: "instant" });
+      again(lines.indexOf(line));
+    },
   };
 }

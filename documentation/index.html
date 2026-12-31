@@ -1,12 +1,245 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BDX documentation</title>
-  <meta name="description" content="Every button and every way to capture in BDX, with demos, and how to get started with websites and Windows programs.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BDX documentation: every button, with demos</title>
+  <meta name="description" content="Every button and every way to capture in BDX, each with a small demo, and how to get started with websites and Windows programs.">
+  <meta name="theme-color" content="#9db7ff">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
-<body>
-  <main><h1>Documentation</h1></main>
+<body class="docs">
+  <header class="bar">
+    <a class="logo" href="../" aria-label="BDX, the front page"><img src="/src/assets/logo.webp" alt="BDX" width="157" height="96"></a>
+    <button type="button" class="open-contents" aria-expanded="false" aria-controls="contents">Contents</button>
+    <a class="wide" href="#web">Get started</a>
+    <a class="wide" href="#window">Every button</a>
+    <a class="wide" href="#bots">The bots</a>
+    <a class="get" data-get="full" href="https://github.com/Dulaj007/bdx-app/releases/latest">Download</a>
+  </header>
+
+  <div class="head">
+    <h1>Documentation</h1>
+    <div class="head-side">
+      <p>Everything BDX can do, shown while you read. The demos play by themselves, and a click on a name plays it again.</p>
+      <div class="finder">
+        <label class="hidden-words" for="find">Find a button</label>
+        <input id="find" type="search" placeholder="Find a button, a key or a word" autocomplete="off" spellcheck="false">
+        <ul id="found" hidden></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="docs-in">
+    <nav class="contents" id="contents" aria-label="Contents">
+      <b>Get started</b>
+      <ol>
+        <li><a href="#start">Open BDX</a></li>
+        <li><a href="#web">Record a website</a></li>
+        <li><a href="#desktop">Record a Windows program</a></li>
+      </ol>
+      <b>Capture</b>
+      <ol>
+        <li><a href="#ways">Seven ways to capture</a></li>
+        <li><a href="#snip">The snip tool</a></li>
+      </ol>
+      <b>Every button</b>
+      <ol>
+        <li><a href="#window">BDX’s window</a></li>
+        <li><a href="#list">The captured list</a></li>
+        <li><a href="#map">The flow map</a></li>
+        <li><a href="#play">Play</a></li>
+        <li><a href="#save">Save</a></li>
+        <li><a href="#keys">Keys</a></li>
+      </ol>
+      <b>And more</b>
+      <ol>
+        <li><a href="#bots">Two finished bots</a></li>
+        <li><a href="#privacy">What BDX keeps</a></li>
+        <li><a href="#help">When it goes wrong</a></li>
+      </ol>
+    </nav>
+
+    <main>
+      <section id="start">
+        <h2>Open BDX</h2>
+        <ol class="walk three">
+          <li><h3>Download it</h3><p><a data-get="full" href="https://github.com/Dulaj007/bdx-app/releases/latest">BDX with everything in it</a> (<span data-mb="full"></span>) records websites and Windows programs. The <a data-get="small" href="https://github.com/Dulaj007/bdx-app/releases/latest">small one</a> (<span data-mb="small"></span>) is for Windows programs only.</p></li>
+          <li><h3>Unzip it</h3><p>Anywhere you like: your desktop, a USB stick, or a folder the whole team can open. Keep the folder “packs” beside BDX.exe; websites need it.</p></li>
+          <li><h3>Open BDX.exe</h3><p>If Windows asks, choose “More info”, then “Run anyway”. There is no setup, and you do not need admin rights.</p></li>
+        </ol>
+        <p class="aside">Windows 10 or 11. For websites BDX drives Microsoft Edge, which Windows already has. To see if everything works on your computer, run <code>BDX.exe --check</code>: the result is written to Documents\BDX\bdx-check.txt.</p>
+      </section>
+
+      <section id="web">
+        <h2>Record a website</h2>
+        <p class="lead">Sign in, find an order, approve it. The film shows all of it, from the empty window to the finished bot.</p>
+        <div class="film-box"><div class="film" data-film="web" data-label="BDX records a job on a website, plays it back and builds its bot"><video controls muted playsinline preload="none" poster="../demos/web/film.webp" src="../demos/web/film.mp4" width="1600" height="900"></video></div></div>
+        <ol class="walk">
+          <li data-at="0"><h3>Type the address</h3><p>Leave <b>Web</b> and <b>Steps</b> chosen. Type the address where the job starts, and press the big red button. A browser of BDX’s own opens there.</p></li>
+          <li data-at="1"><h3>Work as you always do</h3><p>Sign in. Each box and button you use lands in the list at once. BDX writes “Typed into Password”, never what you typed.</p></li>
+          <li data-at="2"><h3>Press + for the next part</h3><p>Find the order. The + starts Step 2, so the bot gets a file of its own for this part. Click a row, and BDX remembers how to find that row, not where it was.</p></li>
+          <li data-at="3"><h3>Wait for the answer</h3><p>After the last button, point at the message that says it worked and press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>W</kbd>. The bot will wait for it too.</p></li>
+          <li data-at="4"><h3>Stop, and name it</h3><p>Press the big button again. BDX asks for a name; the recording itself was kept all along.</p></li>
+          <li data-at="6"><h3>Play it</h3><p>Press <b>Play</b>. BDX opens a small file and asks for the user name, the password and the order number. Fill them in, save the file, press Play, and watch.</p></li>
+          <li data-at="9"><h3>Build the bot</h3><p>Press <b>Build</b>. You have a folder of plain Python that does the job without BDX. <a href="#bots">This one is below.</a></p></li>
+        </ol>
+      </section>
+
+      <section id="desktop">
+        <h2>Record a Windows program</h2>
+        <p class="lead">Add an order in a program: a menu, two boxes, a list, a shortcut, and one button that has no name at all.</p>
+        <div class="film-box"><div class="film" data-film="desktop" data-label="BDX records a job in a Windows program, plays it back and builds its bot"><video controls muted playsinline preload="none" poster="../demos/desktop/film.webp" src="../demos/desktop/film.mp4" width="1600" height="900"></video></div></div>
+        <ol class="walk">
+          <li data-at="0"><h3>Choose the program</h3><p>Pick <b>Desktop</b>, then <b>Browse</b> to the program’s .exe. Is it open already? Leave the box empty. Press the big red button.</p></li>
+          <li data-at="1"><h3>Work as you always do</h3><p>Menus, boxes, lists and ticks are known by the names the program gave them, so the window may stand anywhere next time.</p></li>
+          <li data-at="2"><h3>Shortcuts count too</h3><p>Press <kbd>Ctrl</kbd> <kbd>S</kbd> in the program and it is a step of the recording. The letters you type into boxes are not.</p></li>
+          <li data-at="3"><h3>Show it what has no name</h3><p>Some buttons are only painted, and BDX puts a warning sign on them. Choose <b>Picture</b>, press <b>Snip</b>, and draw a box around the button. <a href="#snip">Every part of the snip tool</a></p></li>
+          <li data-at="4"><h3>Stop, and name it</h3><p>Press the big button again, and give the recording a name.</p></li>
+          <li data-at="6"><h3>Play it</h3><p>Fill in the values it asks for and press <b>Play</b>. The bot uses the real mouse and keyboard, so leave them alone while it works.</p></li>
+          <li data-at="9"><h3>Build the bot</h3><p>Press <b>Build</b>. The picture you snipped is in the bot’s folder with the code. <a href="#bots">This one is below.</a></p></li>
+        </ol>
+        <p class="aside">A program that runs as administrator hides its buttons from a BDX that does not. BDX tells you; start BDX as administrator too.</p>
+      </section>
+
+      <section id="ways">
+        <h2>Seven ways to capture</h2>
+        <p class="lead"><b>Click</b> is always on, and is all most jobs need. The other six are for screens that tell BDX nothing: remote desktops, old programs, painted buttons. Each demo shows you recording first, and then the bot on another day.</p>
+        <!-- show:ways 3 -->
+        <div class="also">
+          <h3>What Click takes by itself</h3>
+          <ul>
+            <li>Double-clicks and right-clicks</li><li>Shortcuts such as Ctrl+S or F2</li><li>Tab, Enter and Esc, with the box they went to</li><li>Scrolling, once it stops</li><li>Menus that open when you point at them</li><li>Drag and drop</li><li>New tabs, new windows and pop-ups</li><li>Downloads: only what kind of file it was</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="snip">
+        <h2>The snip tool</h2>
+        <p class="lead">Opens with the button <b>Snip</b> while one of the six image ways is chosen. It asks for one thing at a time.</p>
+        <!-- show:snip 3 -->
+      </section>
+
+      <section id="window">
+        <h2>BDX’s window</h2>
+        <p class="lead">Every button, from top to bottom.</p>
+        <!-- show:window 3 -->
+      </section>
+
+      <section id="list">
+        <h2>The captured list</h2>
+        <p class="lead">Each thing you did is a line. Most need nothing more from you; this is what you can do with them.</p>
+        <!-- show:list 3 -->
+      </section>
+
+      <section id="map">
+        <h2>The flow map</h2>
+        <p class="lead">Your recording as cards. The bot follows the arrows, so this is where you change what it does and in which order. Nothing changes until you save.</p>
+        <!-- show:map 3 -->
+      </section>
+
+      <section id="play">
+        <h2>Play</h2>
+        <p class="lead">Builds the bot from the recording as it is now, and runs it while you watch.</p>
+        <!-- show:play 3 -->
+      </section>
+
+      <section id="save">
+        <h2>Save</h2>
+        <p class="lead">BDX keeps every recording by itself. Save is for a tidy copy with a name, to keep or to send.</p>
+        <!-- show:save 3 -->
+      </section>
+
+      <section id="keys">
+        <h2>Keys</h2>
+        <table class="plain">
+          <thead><tr><th>Press</th><th>What it does</th><th>Where</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>P</kbd></td><td>Pause, and go on</td><td>Anywhere, while recording</td></tr>
+            <tr><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>W</kbd></td><td>Wait for what is under the mouse</td><td>Anywhere, while recording</td></tr>
+            <tr><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>S</kbd></td><td>Open the snip tool</td><td>Anywhere, while recording</td></tr>
+            <tr><td><kbd>Backspace</kbd></td><td>Take back the last mark</td><td>Snip tool</td></tr>
+            <tr><td><kbd>Ctrl</kbd> <kbd>Z</kbd></td><td>Take back the last black box</td><td>Snip tool, blacking out</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Close it, keep nothing</td><td>Snip tool</td></tr>
+            <tr><td><kbd>Ctrl</kbd> <kbd>S</kbd></td><td>Save the flow</td><td>Flow map</td></tr>
+            <tr><td><kbd>T</kbd></td><td>Tilt the map, and back</td><td>Flow map</td></tr>
+            <tr><td><kbd>F</kbd></td><td>Show every card</td><td>Flow map</td></tr>
+            <tr><td><kbd>S</kbd></td><td>Skip the chosen card, or keep it</td><td>Flow map</td></tr>
+            <tr data-since="0.2.14"><td><kbd>L</kbd></td><td>Do a part again, from the chosen card</td><td>Flow map</td></tr>
+            <tr><td><kbd>B</kbd></td><td>If something shows up, after the chosen card</td><td>Flow map</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="bots">
+        <h2>Two finished bots</h2>
+        <p class="lead">These are the bots from the two films, exactly as BDX built them. Read them here, or take one and run it.</p>
+        <div class="bots">
+          <div class="pick" role="group" aria-label="Which bot">
+            <button type="button" data-bot="web" aria-pressed="true">Approve an order, on a website</button>
+            <button type="button" data-bot="desktop" aria-pressed="false">Add an order, in a program</button>
+          </div>
+          <div class="code"><div class="code-files" role="group" aria-label="Files of the bot"></div><pre tabindex="0"><code></code></pre></div>
+        </div>
+        <div class="try">
+          <div>
+            <h3>Run the website bot</h3>
+            <p>It comes with the small made-up website it works on, so nothing real is touched. You need Python 3.12 or newer.</p>
+            <a class="press" href="../demos/web/approve-an-order-bot.zip" download>Download the website bot</a>
+          </div>
+          <div>
+            <h3>Run the program bot</h3>
+            <p>It comes with the source of the small made-up program, which Windows can build by itself. You need Python 3.12 or newer.</p>
+            <a class="press" href="../demos/desktop/add-an-order-bot.zip" download>Download the program bot</a>
+          </div>
+        </div>
+        <p class="aside">Each zip has a TRY_IT.txt with the four steps: start what it works on, install what the bot needs, fill in the .env, run <code>python main.py</code>.</p>
+        <div class="also">
+          <h3>What is in every bot</h3>
+          <dl>
+            <div><dt>main.py</dt><dd>Runs the whole job.</dd></div>
+            <div><dt>tasks</dt><dd>One file for each step you recorded. Each line says in its comment what you did.</dd></div>
+            <div><dt>locators.toml</dt><dd>How each button and box is found. When a page changes, this is often all there is to change.</dd></div>
+            <div><dt>.env</dt><dd>The values it types: yours to fill in, and never sent along.</dd></div>
+            <div><dt>config.toml</dt><dd>How fast it goes, and how long it waits.</dd></div>
+            <div><dt>runtime</dt><dd>What makes it run without BDX.</dd></div>
+            <div><dt>tests</dt><dd>A quick check that every part is there.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="privacy">
+        <h2>What BDX keeps</h2>
+        <div class="keeps">
+          <div><h3>Never</h3><ul><li>What you type, in any box</li><li>A picture of your whole screen</li><li>The part of an address after the question mark</li><li>Your Windows user name</li></ul></div>
+          <div><h3>Only after a check</h3><ul><li>Words on buttons, labels and headings: anything that looks like a name, a number, a date, an email address or a password is dropped</li><li>Your notes, checked the same way</li><li>Pictures you snip: read by BDX, then looked at by you</li></ul></div>
+          <div><h3>Where</h3><ul><li>In Documents\BDX on your computer</li><li>The values for Play stay in the bot’s .env. Save and its zip leave that file out</li></ul></div>
+        </div>
+      </section>
+
+      <section id="help">
+        <h2>When it goes wrong</h2>
+        <dl class="trouble">
+          <div><dt>The browser does not open</dt><dd>Is there an address in the box, and is Microsoft Edge on the computer? <code>BDX.exe --check</code> tells you what is missing.</dd></div>
+          <div><dt>BDX asks to install the web pack</dt><dd>You have the small download. Press Install, or take the big one, which has it inside.</dd></div>
+          <div><dt>Clicks in a program are not captured well</dt><dd>The program may run as administrator. Start BDX as administrator too.</dd></div>
+          <div><dt>A capture has a warning sign</dt><dd>Press it to read why. Most of the time another row rule, or <a href="#snip-start">a snip</a>, settles it.</dd></div>
+          <div><dt>Play stops at a step</dt><dd>Open <a href="#play-report">the report</a>: it says why, and where in the code. If the page has changed, capture that step again.</dd></div>
+          <div data-since="0.2.14"><dt>Play stops in the second round of a loop</dt><dd>The last card of the loop does not lead back to where the first one starts. End the loop with Back, Clear or New search.</dd></div>
+          <div><dt>A snip is refused</dt><dd>Something in the picture looks personal. Draw the box tighter.</dd></div>
+          <div><dt>BDX feels slow</dt><dd>Turn <a href="#window-blur">the blur</a> off.</dd></div>
+        </dl>
+        <p class="aside">Something else? <a href="https://github.com/Dulaj007/bdx-app/issues">Tell us on GitHub</a>. Please leave out anything private.</p>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>Developed by <a href="https://ydulaj.com">Yasitha Dulaj</a></span>
+    <a href="../">Front page</a>
+    <a href="https://github.com/Dulaj007/bdx-app">GitHub</a>
+    <a href="https://github.com/Dulaj007/bdx-app/blob/main/CHANGELOG.md">What is new</a>
+  </footer>
+  <script type="module" src="/src/docs/main.js"></script>
 </body>
 </html>

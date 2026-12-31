@@ -29,11 +29,13 @@ export function mountFilm(element, name) {
   video.addEventListener("timeupdate", follow);
   video.addEventListener("seeked", follow);
   document.addEventListener("fullscreenchange", () => { captions.mode = document.fullscreenElement === video ? "showing" : "hidden"; });
-  parts.forEach((part, n) => part.addEventListener("click", () => {
-    const go = () => { video.currentTime = chapters[n].at; };
-    if (video.readyState) go();
-    else { video.addEventListener("loadedmetadata", go, { once: true }); video.load(); }
+  const go = (n) => {
+    const there = () => { video.currentTime = chapters[n].at; };
+    if (video.readyState) there();
+    else { video.addEventListener("loadedmetadata", there, { once: true }); video.load(); }
     video.play().catch(() => {});
-  }));
+  };
+  parts.forEach((part, n) => part.addEventListener("click", () => go(n)));
   follow();
+  return { go };
 }
