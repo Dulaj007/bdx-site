@@ -142,9 +142,9 @@ class Desk:
         until(lambda: not windows("Dock Desk"), 10, "the program closed")
 
 
-def desktop(app: Bdx, page: Any, film: Film, folder: Path) -> None:
+def desktop(app: Bdx, page: Any, film: Film) -> None:
     """Add an order in a Windows program, and press a button only a picture can find."""
-    desk = Desk(folder / "Dock Desk")
+    desk = Desk(Path("C:/Dock Desk"))
     film.chapter("Say where it starts", "Choose Desktop, and point BDX at the program's .exe.")
     app.press(page, '#modeSeg [data-v="desktop"]')
     app.fill(page, "#recName", "Add an order")
@@ -164,8 +164,8 @@ def desktop(app: Bdx, page: Any, film: Film, folder: Path) -> None:
     desk.press("btnAdd")
     film.chapter("Step 2: save it", "A shortcut is a step too: Ctrl+S is captured as it is.")
     app.press(page, "#newStep")
-    x, y, width, _height = desk.box("window")
-    click((x + width // 2 + 80, y + 14))
+    until(lambda: next(iter(windows("Dock Desk")), None), 10, "the program is there").front()
+    page.wait_for_timeout(500)
     keys("ctrl", "s")
     page.wait_for_timeout(700)
     film.chapter("Step 3: a button nothing can name", "This area is painted by the program: it has no names. So choose Picture, press Snip, and show BDX the button.")

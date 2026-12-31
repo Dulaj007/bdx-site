@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import traceback
@@ -26,7 +27,7 @@ from playwright.sync_api import sync_playwright
 import jobs
 
 SIZE = (1600, 900)
-GROUND = 0x3A2E2A  # the colour behind the windows, as Windows writes it: blue, green, red
+GROUND = "#2a2e3a"  # the colour behind the windows
 HERE = Path(__file__).resolve().parent
 KEPT_OUT = {".env", "__pycache__", "runs", "logs", "output"}
 WITH_THE_BOT = {"web": ("harbor_orders.py",), "desktop": ("DockDesk.cs", "build_dock_desk.bat")}
@@ -64,8 +65,9 @@ def main() -> int:
     args = asked.parse_args()
     if not os.environ.get("CI"):
         sys.exit("The studio takes over the mouse and the keyboard: it only runs on GitHub's computers.")
-    size = set_the_stage(*SIZE, GROUND)
+    size = set_the_stage(*SIZE)
     print("screen:", size, flush=True)
+    backdrop = subprocess.Popen([sys.executable, str(HERE / "backdrop.py"), *map(str, size), GROUND])
     with tempfile.TemporaryDirectory(prefix="studio_", ignore_cleanup_errors=True) as scratch, sync_playwright() as playwright:
         home = Path(scratch).resolve() / "home"
         app = Bdx(playwright, args.exe.resolve(), home)
@@ -78,7 +80,7 @@ def main() -> int:
             if args.job == "web":
                 jobs.web(app, page, film)
             else:
-                jobs.desktop(app, page, film, Path(scratch).resolve())
+                jobs.desktop(app, page, film)
             film.cut()
             keep_the_bot(home, args.out, args.job)
             film.finish({"job": args.job, "version": args.version, "captures": app.shown(page)})
@@ -93,6 +95,7 @@ def main() -> int:
             return 1
         finally:
             app.close()
+            backdrop.kill()
     print(json.dumps(json.loads((args.out / "film.json").read_text(encoding="utf-8")), indent=1))
     return 0
 

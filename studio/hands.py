@@ -113,24 +113,19 @@ class _Mode(ctypes.Structure):
                 ("width", wintypes.DWORD), ("height", wintypes.DWORD), ("rest", ctypes.c_byte * 40))
 
 
-def set_the_stage(width: int, height: int, colour: int) -> Point:
-    """A screen of this size, one quiet colour, no icons, no bar, and nothing of GitHub's own on it."""
+def set_the_stage(width: int, height: int) -> Point:
+    """A screen of this size without the bar, where a window may be put in front."""
     mode = _Mode(size=ctypes.sizeof(_Mode))
     user32.EnumDisplaySettingsW(None, -1, ctypes.byref(mode))
     mode.width, mode.height, mode.fields = width, height, 0x80000 | 0x100000
     user32.ChangeDisplaySettingsW(ctypes.byref(mode), 0)
     time.sleep(1)
-    user32.SystemParametersInfoW(20, 0, ctypes.c_wchar_p(""), 3)
-    user32.SetSysColors(1, ctypes.byref(ctypes.c_int(1)), ctypes.byref(wintypes.DWORD(colour)))
+    user32.SystemParametersInfoW(0x2001, 0, None, 0)
     for window in _listed(lambda each: user32.EnumWindows(each, 0)):
-        if window.kind in ("Progman", "WorkerW"):
-            for icons in (w for w in window.children() if w.kind == "SysListView32"):
-                user32.ShowWindow(icons.handle, 0)
-        elif window.kind == "Shell_TrayWnd":
+        if window.kind == "Shell_TrayWnd":
             user32.ShowWindow(window.handle, 0)
     for window in windows(kind="CASCADIA_HOSTING_WINDOW_CLASS") + windows(kind="ConsoleWindowClass"):
         window.put_away()
-    tidy()
     return user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)
 
 
