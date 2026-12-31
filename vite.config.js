@@ -1,9 +1,24 @@
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
+import { shows } from "./src/docs/content/index.js";
+import { has } from "./src/shared/release.js";
+import { listOf } from "./src/shared/render.js";
+
+// What the demos explain is written into the pages here, so it can be read without any script. What is not released yet is left out.
+const words = {
+  name: "words-of-the-shows",
+  transformIndexHtml: {
+    order: "pre",
+    handler: (html) => html
+      .replace(/<!-- show:(\w+) (\d) -->/g, (_all, id, level) => listOf({ ...shows[id], items: shows[id].items.filter((item) => !item.since || has(item.since)) }, Number(level)))
+      .replace(/<(\w+)([^>]*) data-since="([^"]+)"([^>]*)>([\s\S]*?)<\/\1>/g, (all, _tag, _a, since) => (has(since) ? all : "")),
+  },
+};
 
 // Two pages. The addresses of the files are relative, so the site works at a domain's root and in a folder of one.
 export default defineConfig({
   base: "./",
+  plugins: [words],
   build: {
     target: "es2022",
     assetsInlineLimit: 2048,
