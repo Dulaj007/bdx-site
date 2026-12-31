@@ -4,7 +4,7 @@ import { dirname, extname, join, relative, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const DIST = join(ROOT, "dist");
-const HOSTS = new Set(["github.com", "ydulaj.com", "bdx.ydulaj.com"]);  // where the pages may lead
+const HOSTS = new Set(["github.com", "ydulaj.com", "bdx.ydulaj.com", new URL(process.env.SITE_URL || "https://bdx.ydulaj.com").hostname]);  // where the pages may lead
 const LIMIT_MB = 60;  // all of it, films included
 const PRIVATE = [
   ["an email address", /\b[\w.+-]+@(?!example\.)[\w-]+\.(?:com|net|org|io|dev|lk)\b/i],
