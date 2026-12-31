@@ -17,7 +17,7 @@ import imageio_ffmpeg
 
 SITE = Path(__file__).resolve().parent.parent
 FILES = SITE / "public" / "demos"
-FIRST = {"web": 26.0, "desktop": 25.0}  # the moment of a film that shows best what it is about
+FIRST = {"web": 26.0, "desktop": 26.3}  # the moment of a film that shows best what it is about
 BOTS = {"web": "approve-an-order-bot", "desktop": "add-an-order-bot"}
 TRY = {
     "web": """Try this bot

@@ -1,7 +1,7 @@
 {
  "web": {
   "version": "0.2.13",
-  "seconds": 93.7,
+  "seconds": 97.1,
   "captures": [
    "Opened /",
    "Typed into \"User name\"",
@@ -23,47 +23,47 @@
     "says": "Web is already chosen. Type the website's address and press the big button."
    },
    {
-    "at": 11.37,
+    "at": 11.7,
     "name": "Step 1: sign in",
     "says": "BDX opens a browser of its own. Every box and button you use lands in the list. What you type does not."
    },
    {
-    "at": 17.88,
+    "at": 18.42,
     "name": "Step 2: find the order",
     "says": "The + starts a new step. In a table, BDX remembers the row by its Order #, not by its place."
    },
    {
-    "at": 26.28,
+    "at": 27.05,
     "name": "Step 3: approve it",
     "says": "Approve, then point at the answer and press Ctrl+Alt+W: the bot will wait for it."
    },
    {
-    "at": 35.08,
+    "at": 36.32,
     "name": "Stop",
     "says": "Press the big button again. The recording is already kept; the name is only for you."
    },
    {
-    "at": 41.2,
+    "at": 42.55,
     "name": "See it on the map",
     "says": "Every capture is a card. The screens stand on the cards, with the spot BDX detected lit."
    },
    {
-    "at": 58.77,
+    "at": 60.46,
     "name": "Fill in the values",
     "says": "BDX never kept what was typed, so Play asks for it: in a file of your own, by name. These are made up."
    },
    {
-    "at": 72.45,
+    "at": 74.29,
     "name": "Watch it play",
     "says": "BDX hides, builds the bot and runs its own code. The small player says what is being done."
    },
    {
-    "at": 82.68,
+    "at": 84.96,
     "name": "Read the report",
     "says": "Every step, how long it took, and the reason when something fails."
    },
    {
-    "at": 89.18,
+    "at": 92.24,
     "name": "Build the bot",
     "says": "One press more, and the bot is a folder of plain Python: one file for each step."
    }
@@ -73,13 +73,13 @@
    "t01_step_1.py": "\"\"\"Task 1: Step 1.\n\nBuilt by BDX from a recording. Each line is one recorded step, with what was recorded as its comment. Values come from .env through\nbot.value(), and how each thing is found from locators.toml.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom runtime import Bot\n\n\ndef run(bot: Bot) -> None:\n    \"\"\"Do this task's steps in order.\n\n    Args:\n        bot: The bot.\n    \"\"\"\n    bot.web.open(bot.value(\"PORTAL_URL\"))  # Opened /\n    bot.web.fill(\"user_name\", bot.value(\"STEP1_USER_NAME\"))  # Typed into \"User name\"\n    bot.web.fill(\"password\", bot.value(\"STEP1_PASSWORD\"))  # Typed into \"Password\"\n    bot.web.click(\"sign_in\")  # Clicked \"Sign in\"\n    bot.skip(\"The page changed by itself when an earlier step ran.\")  # Opened /orders\n",
    "t02_step_2.py": "\"\"\"Task 2: Step 2.\n\nBuilt by BDX from a recording. Each line is one recorded step, with what was recorded as its comment. Values come from .env through\nbot.value(), and how each thing is found from locators.toml.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom runtime import Bot\n\n\ndef run(bot: Bot) -> None:\n    \"\"\"Do this task's steps in order.\n\n    Args:\n        bot: The bot.\n    \"\"\"\n    bot.web.fill(\"order_number\", bot.value(\"STEP2_ORDER_NUMBER\"))  # Typed into \"Order number\"\n    bot.web.click(\"search\")  # Clicked \"Search\"\n    bot.web.click(\"action\", row=bot.value(\"STEP2_ORDER_OF_THE_ROW_IN_TABLE_ORDERS\"))  # Clicked \"Open\" in \"Action\", the row where \"Order #\" is the value given at Play of table...\n    bot.skip(\"The page changed by itself when an earlier step ran.\")  # Opened /order\n",
    "t03_step_3.py": "\"\"\"Task 3: Step 3.\n\nBuilt by BDX from a recording. Each line is one recorded step, with what was recorded as its comment. Values come from .env through\nbot.value(), and how each thing is found from locators.toml.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom runtime import Bot\n\n\ndef run(bot: Bot) -> None:\n    \"\"\"Do this task's steps in order.\n\n    Args:\n        bot: The bot.\n    \"\"\"\n    bot.web.read(\"status\")  # Read \"Ready to ship\" (use what it returns; never log it)\n    bot.web.click(\"approve\")  # Clicked \"Approve\"\n    bot.web.wait_until_shows(\"approved\", seconds=30)  # Waited for \"Approved\" to show (up to 30 s)\n",
-   "locators.toml": "# How the bot finds each thing it works with, grouped by the task that first uses it.\n# When the portal or the program changes, change the way here; the tasks name an entry, never its details.\n# timeout_ms gives one entry longer to appear. Image entries: image_threshold (how alike, %), image_region (where to look first)\n# and image_point (where to click in the picture) are the ones to tune on another computer.\n\n# ---- Task 1: Step 1 ----\n\n# Found by its element on the page.\n[user_name]\nselector = \"#user\"\nelement_id = \"user\"\nrole = \"textbox\"\ntag = \"input\"\nlabel = \"User name\"\nxpath = \"/html/body[1]/main[1]/form[1]/div[1]/input[1]\"\ntype = \"text\"\n\n# Found by its element on the page.\n[password]\nselector = \"#password\"\nelement_id = \"password\"\ntag = \"input\"\nlabel = \"Password\"\nxpath = \"/html/body[1]/main[1]/form[1]/div[2]/input[1]\"\ntype = \"password\"\n\n# Found by its element on the page.\n[sign_in]\nselector = \"role=button[name=\\\"Sign in\\\"]\"\nrole = \"button\"\ntag = \"button\"\nlabel = \"Sign in\"\ntext = \"Sign in\"\nxpath = \"/html/body[1]/main[1]/form[1]/button[1]\"\ntype = \"submit\"\nclick_x = 240\nclick_y = 425\n\n# ---- Task 2: Step 2 ----\n\n# Found by its element on the page.\n[order_number]\nselector = \"#order\"\nelement_id = \"order\"\nrole = \"textbox\"\ntag = \"input\"\nlabel = \"Order number\"\nxpath = \"/html/body[1]/main[1]/div[1]/div[1]/input[1]\"\ntype = \"text\"\n\n# Found by its element on the page.\n[search]\nselector = \"#search\"\nelement_id = \"search\"\nrole = \"button\"\ntag = \"button\"\nlabel = \"Search\"\ntext = \"Search\"\nxpath = \"/html/body[1]/main[1]/div[1]/button[1]\"\ntype = \"submit\"\nclick_x = 464\nclick_y = 260\n\n# Found by its row and column in a table of the page.\n[action]\nselector = \"#orders >> css=tr:has(td) >> nth=3 >> css=td, th >> nth=4 >> css=button, [role=button], input[type=button], input[type=submit], input[type=image] >> nth=0\"\nrole = \"button\"\ntag = \"button\"\nlabel = \"Action\"\nxpath = \"/html/body[1]/main[1]/table[1]/tbody[1]/tr[4]/td[5]/button[1]\"\ntype = \"submit\"\nclick_x = 846\nclick_y = 562\ngrid = \"Orders\"\ngrid_selector = \"#orders\"\ngrid_columns = [\"Order #\", \"Site\", \"Status\", \"Amount\", \"Action\"]\ngrid_column = \"Action\"\ngrid_column_index = 4\ngrid_row = 4\ngrid_pick = \"button\"\ngrid_paged = false\ngrid_rule = \"match\"\ngrid_key = \"Order #\"\n\n# ---- Task 3: Step 3 ----\n\n# Found by its element on the page.\n[status]\nselector = \"#status\"\nelement_id = \"status\"\ntag = \"strong\"\ntext = \"Ready to ship\"\nxpath = \"/html/body[1]/main[1]/div[1]/div[2]/strong[1]\"\nclick_x = 464\nclick_y = 271\n\n# Found by its element on the page.\n[approve]\nselector = \"#approve\"\nelement_id = \"approve\"\nrole = \"button\"\ntag = \"button\"\nlabel = \"Approve\"\ntext = \"Approve\"\nxpath = \"/html/body[1]/main[1]/div[2]/button[1]\"\ntype = \"submit\"\nclick_x = 137\nclick_y = 366\n\n# Found by its element on the page.\n[approved]\nselector = \"#approved\"\nelement_id = \"approved\"\ntag = \"span\"\ntext = \"Approved\"\nxpath = \"/html/body[1]/main[1]/div[2]/span[1]/span[1]\"\n",
+   "locators.toml": "# How the bot finds each thing it works with, grouped by the task that first uses it.\n# When the portal or the program changes, change the way here; the tasks name an entry, never its details.\n# timeout_ms gives one entry longer to appear. Image entries: image_threshold (how alike, %), image_region (where to look first)\n# and image_point (where to click in the picture) are the ones to tune on another computer.\n\n# ---- Task 1: Step 1 ----\n\n# Found by its element on the page.\n[user_name]\nselector = \"#user\"\nelement_id = \"user\"\nrole = \"textbox\"\ntag = \"input\"\nlabel = \"User name\"\nxpath = \"/html/body[1]/main[1]/form[1]/div[1]/input[1]\"\ntype = \"text\"\n\n# Found by its element on the page.\n[password]\nselector = \"#password\"\nelement_id = \"password\"\ntag = \"input\"\nlabel = \"Password\"\nxpath = \"/html/body[1]/main[1]/form[1]/div[2]/input[1]\"\ntype = \"password\"\n\n# Found by its element on the page.\n[sign_in]\nselector = \"role=button[name=\\\"Sign in\\\"]\"\nrole = \"button\"\ntag = \"button\"\nlabel = \"Sign in\"\ntext = \"Sign in\"\nxpath = \"/html/body[1]/main[1]/form[1]/button[1]\"\ntype = \"submit\"\nclick_x = 240\nclick_y = 425\n\n# ---- Task 2: Step 2 ----\n\n# Found by its element on the page.\n[order_number]\nselector = \"#order\"\nelement_id = \"order\"\nrole = \"textbox\"\ntag = \"input\"\nlabel = \"Order number\"\nxpath = \"/html/body[1]/main[1]/div[1]/div[1]/input[1]\"\ntype = \"text\"\n\n# Found by its element on the page.\n[search]\nselector = \"#search\"\nelement_id = \"search\"\nrole = \"button\"\ntag = \"button\"\nlabel = \"Search\"\ntext = \"Search\"\nxpath = \"/html/body[1]/main[1]/div[1]/button[1]\"\ntype = \"submit\"\nclick_x = 456\nclick_y = 260\n\n# Found by its row and column in a table of the page.\n[action]\nselector = \"#orders >> css=tr:has(td) >> nth=3 >> css=td, th >> nth=4 >> css=button, [role=button], input[type=button], input[type=submit], input[type=image] >> nth=0\"\nrole = \"button\"\ntag = \"button\"\nlabel = \"Action\"\nxpath = \"/html/body[1]/main[1]/table[1]/tbody[1]/tr[4]/td[5]/button[1]\"\ntype = \"submit\"\nclick_x = 838\nclick_y = 562\ngrid = \"Orders\"\ngrid_selector = \"#orders\"\ngrid_columns = [\"Order #\", \"Site\", \"Status\", \"Amount\", \"Action\"]\ngrid_column = \"Action\"\ngrid_column_index = 4\ngrid_row = 4\ngrid_pick = \"button\"\ngrid_paged = false\ngrid_rule = \"match\"\ngrid_key = \"Order #\"\n\n# ---- Task 3: Step 3 ----\n\n# Found by its element on the page.\n[status]\nselector = \"#status\"\nelement_id = \"status\"\ntag = \"strong\"\ntext = \"Ready to ship\"\nxpath = \"/html/body[1]/main[1]/div[1]/div[2]/strong[1]\"\nclick_x = 464\nclick_y = 271\n\n# Found by its element on the page.\n[approve]\nselector = \"#approve\"\nelement_id = \"approve\"\nrole = \"button\"\ntag = \"button\"\nlabel = \"Approve\"\ntext = \"Approve\"\nxpath = \"/html/body[1]/main[1]/div[2]/button[1]\"\ntype = \"submit\"\nclick_x = 137\nclick_y = 366\n\n# Found by its element on the page.\n[approved]\nselector = \"#approved\"\nelement_id = \"approved\"\ntag = \"span\"\ntext = \"Approved\"\nxpath = \"/html/body[1]/main[1]/div[2]/span[1]/span[1]\"\n",
    ".env.example": "# The values this bot needs. Copy this file to .env beside main.py and fill it in.\n# A value is used by the bot and never written to its log. Keep .env on the computer the bot runs on.\n\n# Where the portal opens.\nPORTAL_URL=http://127.0.0.1:8137/\n\n# ---- Task 1: Step 1 ----\n# User name\nSTEP1_USER_NAME=\n# Password\n# A password: keep .env private.\nSTEP1_PASSWORD=\n\n# ---- Task 2: Step 2 ----\n# Order number\nSTEP2_ORDER_NUMBER=\n# \"Order #\" of the row in table \"Orders\"\nSTEP2_ORDER_OF_THE_ROW_IN_TABLE_ORDERS=\n"
   }
  },
  "desktop": {
   "version": "0.2.13",
-  "seconds": 115.6,
+  "seconds": 117.8,
   "captures": [
    "Clicked \"File\"",
    "Appeared: pop-up",
@@ -101,47 +101,47 @@
     "says": "Choose Desktop, and point BDX at the program's .exe."
    },
    {
-    "at": 12.33,
+    "at": 12.73,
     "name": "Step 1: fill in the order",
     "says": "A menu, two boxes, a list, a tick and a button. BDX asks Windows for the real name of each one."
    },
    {
-    "at": 26.07,
+    "at": 27.22,
     "name": "Step 2: save it",
     "says": "A shortcut is a step too: Ctrl+S is captured as it is."
    },
    {
-    "at": 29.82,
+    "at": 31.02,
     "name": "Step 3: a button nothing can name",
     "says": "This area is painted by the program: it has no names. So choose Picture, press Snip, and show BDX the button."
    },
    {
-    "at": 58.07,
+    "at": 59.92,
     "name": "Stop",
     "says": "Press the big button again. The recording is already kept; the name is only for you."
    },
    {
-    "at": 64.0,
+    "at": 65.92,
     "name": "See it on the map",
     "says": "Every capture is a card. The screens stand on the cards, with the spot BDX detected lit."
    },
    {
-    "at": 81.69,
+    "at": 83.84,
     "name": "Fill in the values",
     "says": "BDX never kept what was typed, so Play asks for it: in a file of your own, by name. These are made up."
    },
    {
-    "at": 91.6,
+    "at": 93.87,
     "name": "Watch it play",
     "says": "BDX hides, builds the bot and runs its own code. The small player says what is being done."
    },
    {
-    "at": 103.85,
+    "at": 105.59,
     "name": "Read the report",
     "says": "Every step, how long it took, and the reason when something fails."
    },
    {
-    "at": 111.05,
+    "at": 112.84,
     "name": "Build the bot",
     "says": "One press more, and the bot is a folder of plain Python: one file for each step."
    }
