@@ -4,19 +4,21 @@ from __future__ import annotations
 
 import subprocess
 import time
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from bdx import Bdx
 from film import Film
-from hands import Point, click, drag, keys, middle, move, until, where_is_the_mouse, windows, write
+from hands import Point, click, drag, keys, middle, move, until, user32, where_is_the_mouse, windows, write
 from harbor_orders import Site
 
 HERE = Path(__file__).resolve().parent
 BROWSER, CONTENT = "Chrome_WidgetWin_1", "Chrome_RenderWidgetHostHWND"
-BDX_AT = (1118, 18, 464, 864)
-STAGE_AT = (18, 18, 1084, 864)
-MAP_AT = (18, 18, 1564, 864)
+BDX_AT = (1118, 18, 464, 834)  # below the windows there is room for the shortcuts and the name of the site
+STAGE_AT = (18, 18, 1084, 834)
+MAP_AT = (18, 18, 1564, 834)
 WEB = {"user": "demo.clerk", "password": "Paper-Boat-77", "order": "QX-1004"}
 DESK = {"order": "QX-2004", "quantity": "48"}
 
@@ -40,13 +42,27 @@ class Browser:
     def spot(self, part: str) -> Point:
         self.site.where = {}
         until(lambda: part in self.site.where.get("at", {}), 15, f"{part} is on the page")
+        return self.on_screen(*middle(self.site.where["at"][part]))
+
+    def on_screen(self, x: float, y: float) -> Point:
+        """Where a point of the page is on the screen."""
         scale = self.site.where["scale"]
         size = self.site.where["size"]
         shown = [w for w in self.window.children() if w.kind == CONTENT and w.shown]
         content = max(shown, key=lambda w: (all(abs(have - says * scale) <= 2 for have, says in zip(w.box[2:], size, strict=True)), w.inside[1]))
         left, top = content.inside
-        x, y = middle(tuple(n * scale for n in self.site.where["at"][part]))
-        return left + x, top + y
+        return left + round(x * scale), top + round(y * scale)
+
+    def used_by_the_bot(self, film: Film) -> None:
+        """The bot works in the page without the mouse: the arrow of the film goes to what it lights up, and presses when it presses."""
+        while self.site.used:
+            at, what, x, y = self.site.used.pop(0)
+            if not windows("Harbor Orders", BROWSER):  # it closed
+                return
+            if what == "lit":
+                film.trail.go(at + 0.12, *self.on_screen(x, y))
+            else:
+                film.trail.press(max(at, film.trail.places[-1][0] + 0.02))
 
     def press(self, part: str) -> None:
         click(self.spot(part))
@@ -86,13 +102,15 @@ def web(app: Bdx, page: Any, film: Film) -> None:
     until(lambda: "approved" in site.where.get("at", {}), 10, "it says Approved")
     move(browser.spot("approved"))
     time.sleep(0.5)
-    keys("ctrl", "alt", "w")
+    shortcut(film, "Ctrl", "Alt", "W")
     page.wait_for_timeout(1300)
     stop(app, page, film)
     until(lambda: not windows("Harbor Orders", BROWSER), 20, "the browser closed")
     look_at_the_map(app, page, film)
     site.did.clear()
-    play(app, page, film, {"user": WEB["user"], "password": WEB["password"], "order": WEB["order"]}, STAGE_AT, "Harbor Orders", BROWSER)
+    site.used.clear()
+    values = {"user": WEB["user"], "password": WEB["password"], "order": WEB["order"]}
+    play(app, page, film, values, Stage("Harbor Orders", BROWSER, STAGE_AT, lambda: browser.used_by_the_bot(film)))
     if site.did != [f"approve {WEB['order']}"]:
         raise AssertionError(f"The bot did something else: {site.did}")
 
@@ -109,6 +127,7 @@ class Desk:
             (folder / name).write_bytes((HERE / name).read_bytes())
         subprocess.run([str(folder / "build_dock_desk.bat")], check=True, capture_output=True, timeout=60)
         (folder / "studio").touch()
+        self._typed = 0
 
     @property
     def did(self) -> list[str]:
@@ -126,6 +145,13 @@ class Desk:
 
         time.sleep(0.35)
         return until(look, 20, f"{part} is in the program")
+
+    def typed_by_the_bot(self, film: Film) -> None:
+        """The bot presses with the real mouse, but it types without it: then the arrow of the film goes to the box."""
+        told = self.folder / "typed.txt"
+        for part in told.read_text(encoding="utf-8").splitlines()[self._typed:] if told.is_file() else []:
+            self._typed += 1
+            film.trail.go(time.monotonic() - 0.15, *middle(self.box(part)))
 
     def press(self, part: str) -> None:
         at = middle(self.box(part))
@@ -166,7 +192,7 @@ def desktop(app: Bdx, page: Any, film: Film) -> None:
     app.press(page, "#newStep")
     until(lambda: next(iter(windows("Dock Desk")), None), 10, "the program is there").front()
     page.wait_for_timeout(500)
-    keys("ctrl", "s")
+    shortcut(film, "Ctrl", "S")
     page.wait_for_timeout(700)
     film.chapter("Step 3: a button nothing can name", "This area is painted by the program: it has no names. So choose Picture, press Snip, and show BDX the button.")
     app.press(page, "#newStep")
@@ -175,9 +201,10 @@ def desktop(app: Bdx, page: Any, film: Film) -> None:
     page.wait_for_timeout(1000)
     stop(app, page, film)
     desk.close()
-    (desk.folder / "did.txt").unlink(missing_ok=True)
+    for name in ("did.txt", "typed.txt"):
+        (desk.folder / name).unlink(missing_ok=True)
     look_at_the_map(app, page, film)
-    play(app, page, film, {"order": DESK["order"], "quantity": DESK["quantity"]}, None, "Dock Desk", "")
+    play(app, page, film, {"order": DESK["order"], "quantity": DESK["quantity"]}, Stage("Dock Desk", "", None, lambda: desk.typed_by_the_bot(film)))
     wanted = ["new order", "add QX-2004 x 48 for Harbor, urgent", "save", "release"]
     if desk.did != wanted:
         raise AssertionError(f"The bot did something else: {desk.did}")
@@ -217,6 +244,22 @@ def snip_a_picture(app: Bdx, page: Any, desk: Desk) -> None:
 
 # ---- what both do ------------------------------------------------------------------------------------------------------------------------
 
+@dataclass
+class Stage:
+    """The window the bot works in: its title and its class, where it goes, and what follows the bot there."""
+
+    title: str
+    kind: str
+    place: tuple[int, int, int, int] | None
+    follow: Callable[[], None]
+
+
+def shortcut(film: Film, *names: str) -> None:
+    """Press keys together, and show them in the film."""
+    film.trail.shortcuts.append((time.monotonic(), names))
+    keys(*(name.lower() for name in names))
+
+
 def stop(app: Bdx, page: Any, film: Film) -> None:
     film.chapter("Stop", "Press the big button again. The recording is already kept; the name is only for you.")
     app.press(page, "#rec")
@@ -251,7 +294,7 @@ def look_at_the_map(app: Bdx, page: Any, film: Film) -> None:
     page.wait_for_timeout(500)
 
 
-def play(app: Bdx, page: Any, film: Film, known: dict[str, str], place: tuple[int, int, int, int] | None, title: str, kind: str) -> None:
+def play(app: Bdx, page: Any, film: Film, known: dict[str, str], stage: Stage) -> None:
     film.chapter("Fill in the values", "BDX never kept what was typed, so Play asks for it: in a file of your own, by name. These are made up.")
     app.press(page, "#playBtn")
     page.wait_for_selector("#envSheet:not([hidden])", timeout=60000)
@@ -260,21 +303,24 @@ def play(app: Bdx, page: Any, film: Film, known: dict[str, str], place: tuple[in
     values = {name: next((value for word, value in known.items() if word in label.lower() or word in name.lower()), "") for name, label in listed}
     if not all(values.values()):
         raise AssertionError(f"Nothing to fill in for {[n for n, v in values.items() if not v]}")
-    in_notepad(app, values)
+    in_notepad(app, film, values)
     page.evaluate("window.dispatchEvent(new Event('focus'))")
     page.wait_for_timeout(900)
     film.chapter("Watch it play", "BDX hides, builds the bot and runs its own code. The small player says what is being done.")
     app.press(page, "#envPlay")
     player = app.wait_for("player.html", 60)
-    placed, ended, end = place is None, 0.0, time.monotonic() + 180
+    placed, ended, began, end = stage.place is None, 0.0, time.monotonic(), time.monotonic() + 180
     while time.monotonic() < end:
         film.look_at(player, app.window("player.html"))
-        if not placed and (found := windows(title, kind)):
-            found[0].place(*place)
+        if not placed and (found := windows(stage.title, stage.kind)):
+            found[0].place(*stage.place)
             placed = True
+        stage.follow()
         over = player.evaluate("document.body.className.includes('over') && document.getElementById('text').textContent !== 'Starting…'")
         if over and not ended:
             ended = time.monotonic()
+            film.trail.bot = (began, ended + 0.8)
+            user32.SetCursorPos(*film.trail.places[-1][1:])  # the hand takes over where the bot stopped
         if ended and time.monotonic() - ended > 2.2:
             break
         page.wait_for_timeout(60)
@@ -293,12 +339,12 @@ def play(app: Bdx, page: Any, film: Film, known: dict[str, str], place: tuple[in
     page.wait_for_timeout(2600)
 
 
-def in_notepad(app: Bdx, values: dict[str, str]) -> None:
+def in_notepad(app: Bdx, film: Film, values: dict[str, str]) -> None:
     """Type the values in the .env BDX opened, save it and close Notepad."""
     env = next(app.home.rglob("bot/.env"))
     lines = env.read_text(encoding="utf-8").splitlines()
     paper = until(lambda: next(iter(windows(".env", "Notepad")), None), 25, "Notepad opened the .env")
-    paper.place(90, 70, 960, 740)
+    paper.place(90, 60, 960, 730)
     left, top, width, _height = paper.box
     click((left + width // 2, top + 420))
     keys("ctrl", "home")
@@ -309,7 +355,7 @@ def in_notepad(app: Bdx, values: dict[str, str]) -> None:
             write(values[name])
             time.sleep(0.15)
         keys_down()
-    keys("ctrl", "s")
+    shortcut(film, "Ctrl", "S")
     time.sleep(0.6)
     keys("alt", "f4")
     until(lambda: not windows(".env", "Notepad"), 10, "Notepad closed")
@@ -318,7 +364,7 @@ def in_notepad(app: Bdx, values: dict[str, str]) -> None:
 
 def keys_down() -> None:
     """One line down, quickly."""
-    from hands import UP, user32
+    from hands import UP
 
     user32.keybd_event(0x28, user32.MapVirtualKeyW(0x28, 0), 0x1, 0)
     user32.keybd_event(0x28, user32.MapVirtualKeyW(0x28, 0), 0x1 | UP, 0)

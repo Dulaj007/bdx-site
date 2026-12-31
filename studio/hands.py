@@ -155,7 +155,7 @@ def move(to: Point, seconds: float = 0.0) -> None:
         user32.SetCursorPos(round(start[0] + (to[0] - start[0]) * t), round(start[1] + (to[1] - start[1]) * t))
         user32.mouse_event(0x1, 0, 0, 0, 0)
         time.sleep(0.012)
-    time.sleep(0.16)
+    time.sleep(0.24)
 
 
 def click(at: Point) -> None:

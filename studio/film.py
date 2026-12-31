@@ -1,4 +1,4 @@
-"""Films the whole screen, writes down when each part begins, and puts the small player in the picture.
+"""Films the whole screen, writes down when each part begins, and puts the small player and the mouse in the picture.
 
 The player leaves itself out of every picture of the screen (so BDX never looks at itself), so its own page is pictured while it plays and laid over the film.
 """
@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import imageio_ffmpeg
+from pointer import Painter, Trail, Watch, paint_film
 
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 RATE = 30
@@ -27,12 +28,15 @@ class Film:
         self.chapters: list[tuple[float, str, str]] = []
         self.player: list[tuple[float, Path, tuple[int, int, int, int]]] = []
         self.player_gone = 0.0
+        self.trail = Trail()
+        self.watch = Watch(self.trail)
         self.raw = folder / "raw.mkv"
         self._run = subprocess.Popen(
-            [FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-f", "gdigrab", "-framerate", str(RATE), "-draw_mouse", "1", "-offset_x", "0", "-offset_y", "0",
+            [FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-f", "gdigrab", "-framerate", str(RATE), "-draw_mouse", "0", "-offset_x", "0", "-offset_y", "0",
              "-video_size", f"{size[0]}x{size[1]}", "-i", "desktop", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "12", "-pix_fmt", "yuv420p", str(self.raw)],
             stdin=subprocess.PIPE)
         time.sleep(2.5)
+        self.watch.start()
         self.ended = 0.0
 
     def chapter(self, name: str, says: str) -> None:
@@ -55,6 +59,7 @@ class Film:
     def cut(self) -> None:
         """Stop filming."""
         self.ended = time.monotonic()
+        self.watch.over = True
         self._run.communicate(b"q", timeout=60)
 
     def _length(self, path: Path) -> float:
@@ -83,12 +88,14 @@ class Film:
             steps.append(f"[1:v]scale={width}:{height},setpts=PTS+{first:.3f}/TB[p]")
             steps.append(f"[0:v][p]overlay=x='{moves[0]}':y='{moves[1]}':eof_action=pass:enable='between(t,{first:.2f},{self.player_gone - began - start + 0.5:.2f})'[v]")
             last = "[v]"
-        film = self.folder / "film.mp4"
+        film, plain = self.folder / "film.mp4", self.folder / "plain.mkv"
         command = [FFMPEG, "-hide_banner", "-loglevel", "error", "-y", *inputs]
         if steps:
             command += ["-filter_complex", ";".join(steps)]
-        command += ["-map", last, "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "25", "-tune", "animation", "-pix_fmt", "yuv420p", "-g", "60", "-movflags", "+faststart", str(film)]
+        command += ["-map", last, "-an", "-r", str(RATE), "-c:v", "libx264", "-preset", "ultrafast", "-crf", "10", "-pix_fmt", "yuv420p", str(plain)]
         subprocess.run(command, check=True, timeout=900)
+        paint_film(FFMPEG, plain, film, self.size, RATE, Painter(self.size, self.trail, began + start))
+        plain.unlink()
         for chapter in chapters:
             chapter["at"] = round(chapter["at"] - start, 2)
         for chapter in chapters:
