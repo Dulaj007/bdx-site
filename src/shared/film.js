@@ -16,20 +16,23 @@ export function mountFilm(element, name) {
   chapters.forEach((part, n) => captions.addCue(new VTTCue(part.at, chapters[n + 1]?.at ?? seconds, part.says)));
   captions.mode = "hidden";
   let now = -1;
+  let asked = -1;  // the part that was pressed, until the film is there
   const follow = () => {
-    const at = Math.max(0, chapters.findLastIndex((part) => video.currentTime >= part.at - 0.05));
+    const at = asked >= 0 ? asked : Math.max(0, chapters.findLastIndex((part) => video.currentTime >= part.at - 0.05));
     if (at !== now) {
       now = at;
       says.textContent = chapters[at].says;
       parts.forEach((part, n) => { part.classList.toggle("on", n === at); part.toggleAttribute("aria-current", n === at); });
     }
     const end = chapters[at + 1]?.at ?? seconds;
-    parts[at].style.setProperty("--done", Math.min(1, (video.currentTime - chapters[at].at) / (end - chapters[at].at)));
+    parts[at].style.setProperty("--done", Math.min(1, Math.max(0, (video.currentTime - chapters[at].at) / (end - chapters[at].at))));
   };
   video.addEventListener("timeupdate", follow);
-  video.addEventListener("seeked", follow);
+  video.addEventListener("seeked", () => { asked = -1; follow(); });
   document.addEventListener("fullscreenchange", () => { captions.mode = document.fullscreenElement === video ? "showing" : "hidden"; });
   const go = (n) => {
+    asked = n;
+    follow();
     const there = () => { video.currentTime = chapters[n].at; };
     if (video.readyState) there();
     else { video.addEventListener("loadedmetadata", there, { once: true }); video.load(); }

@@ -70,10 +70,12 @@ export async function makeStage(canvas, pictures, { loops }) {
   const mouse = theMouse();  // the one that presses record
   scene.add(fall, back, hand, mouse, site.whole, flow.whole);
 
-  const half = { w: 5, h: 3.7 };
+  const bar = document.querySelector(".bar");
+  const half = { w: 5, h: 3.7 };  // from the middle to the side and to the top of what is laid out here
   let narrow = false;
   let size = { w: 1, h: 1 };
-  const words = { start: 1, end: 1 };  // where the words of the first and of the last scene end, in pixels from the top
+  let letter = 16;  // one rem, which grows with the page
+  const words = { start: 1, map: 1, build: 1, end: 1 };  // where the words of these scenes end, in pixels from the top
   const resize = () => {
     size = { w: window.innerWidth, h: canvas.clientHeight || window.innerHeight };
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, size.w < 700 ? 2 : 1.75));
@@ -81,8 +83,11 @@ export async function makeStage(canvas, pictures, { loops }) {
     camera.aspect = size.w / size.h;
     camera.updateProjectionMatrix();
     narrow = size.w / size.h < 0.95;
+    letter = parseFloat(getComputedStyle(document.documentElement).fontSize);
     half.h = Math.tan((camera.fov * Math.PI) / 360) * FAR;
-    half.w = half.h * camera.aspect;
+    // the words stand in a column in the middle of the page, so what stands beside them keeps to that column too, and a little past it
+    const column = size.w - 2 * parseFloat(getComputedStyle(bar).paddingLeft);
+    half.w = (half.h * Math.min(size.w, column * 1.125)) / size.h;
   };
   resize();
   for (const part of [hand, fall, mouse, site.whole, flow.whole]) {
@@ -93,6 +98,15 @@ export async function makeStage(canvas, pictures, { loops }) {
   const door = new Vector3();
   const seen = new Vector3();
   const from = new Vector3();
+
+  /** The place under the words that end at `from`: in the middle of what is free there, and small enough for it. `up` and `down` are how far a thing of size 1 reaches from its middle. */
+  function below(from, wide, up, down) {
+    const unit = (2 * half.h) / size.h;
+    const [top, low] = [from + 1.4 * letter, size.h - 2 * letter];
+    const scale = Math.min(wide, ((low - top) * unit) / (up + down));
+    const spare = (low - top) * unit - (up + down) * scale;
+    return { scale, y: half.h - top * unit - spare / 2 - up * scale };
+  }
 
   /** Draw the page at a position. `tilt` is how far the mouse is from the middle, -1 to 1. */
   function draw(s, tilt, clock) {
@@ -122,10 +136,10 @@ export async function makeStage(canvas, pictures, { loops }) {
     if (s < 1) scale = mix(all, scale, between(s, 0.55, 1));
     if (out > 0) {
       lean = -LEAN * out;
-      const wide = (clamp(size.w * 0.4, Math.min(size.w * 0.84, 340), 620) * unit) / WIDTH;
+      const wide = (clamp(size.w * 0.4, Math.min(size.w * 0.84, 340), 38.75 * letter) * unit) / WIDTH;
       const deep = (HEIGHT / 2) * wide * Math.sin(LEAN);
       const top = (1 - (2 * ((ending ? words.end : words.start) + (narrow ? 26 : 44))) / size.h) * half.h;
-      const low = (top * (FAR + deep)) / FAR - (HEIGHT / 2) * wide * Math.cos(LEAN) - (ending ? (1 - between(s, 6.1, 7)) * half.h * 1.6 : 0);
+      const low = (top * (FAR + deep)) / FAR - (HEIGHT / 2) * wide * Math.cos(LEAN) - (ending ? (7 - s) * 2.3 * half.h : 0);  // at the end it comes up with the page, a little behind the words
       y = mix(y, low, out);
       scale = mix(scale, wide, out);
     }
@@ -185,10 +199,11 @@ export async function makeStage(canvas, pictures, { loops }) {
       flow.write(wrote, narrow);
       flow.run(clock, between(s, 4.3, 4.45) * (1 - between(s, 4.82, 4.9)));
       const flatten = at([[4, 1], [4.8, 0.72], [5, 0]], s);
-      const floor = narrow ? half.w / 6.7 : Math.min(half.w / 6.1, (size.h * unit) / 6.9);
-      const files = narrow ? Math.min(half.w / 2.2, (size.h * 0.4 * unit) / 2.9) : Math.min((half.w * 1.8) / 8.5, (size.h * 0.56 * unit) / 2.9);
-      flow.whole.scale.setScalar(mix(files, floor, flatten));
-      flow.whole.position.set(half.w * 0.06 * flatten, half.h * mix(narrow ? -0.2 : -0.3, narrow ? -0.22 : -0.37, flatten), 0);
+      const cards = below(words.map, half.w / (narrow ? 4.9 : 5.8), 2.65, 1.85);
+      const files = below(words.build, half.w / (narrow ? 2.2 : 4.72), 1.48, 1.7);
+      const turned = between(s, 4.62, 5);
+      flow.whole.scale.setScalar(mix(cards.scale, files.scale, turned));
+      flow.whole.position.set(half.w * 0.05 * flatten, mix(cards.y, files.y, turned), 0);
       flow.whole.position.y += clamp((s - 5 - BUILD_STAYS) / (1 - BUILD_STAYS)) * half.h * 2;
       flow.floor.rotation.set(-0.86 * flatten, 0, -0.14 * flatten + (s - 4.4) * 0.14);
       flow.whole.rotation.y = tilt.x * 0.05;
@@ -213,7 +228,7 @@ export async function makeStage(canvas, pictures, { loops }) {
   return {
     draw,
     resize,
-    room(start, end) { words.start = start; words.end = end; },
+    room(ends) { Object.assign(words, ends); },
     /** Where the red button is on the page now, in pixels. */
     button() {
       seen.set(BUTTON.x, BUTTON.y, 0.03);

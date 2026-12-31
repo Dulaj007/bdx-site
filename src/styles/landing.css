@@ -49,10 +49,11 @@ html:not(.live) .map .still, html:not(.live) .build .still { width: min(100%, 62
 .live .hero > .stay { grid-area: 1 / 1; justify-content: flex-start; padding-top: calc(var(--bar) + clamp(2rem, 7.5vh, 5.5rem)); }
 .live .hero > h1.stay { z-index: 1; }
 .live .hero > div.stay { padding-top: calc(var(--bar) + clamp(2rem, 7.5vh, 5.5rem) + var(--title, 8rem)); }
+.live .hero h1 { opacity: calc(1 - var(--away, 0)); transform: translateY(calc(var(--away, 0) * -3.5rem)); }
 .live .hero .hold { opacity: calc(1 - var(--gone, 0)); transform: translateY(calc(var(--gone, 0) * -2.5rem)); }
 .live .build .say { opacity: var(--come, 0); }
-.live .capture .say { max-width: min(27rem, 27vw); }
-.live .capture h2 { font-size: clamp(2.1rem, 3.5vw, 3.5rem); }
+.live .capture .say { max-width: min(27rem, 30.4%); }
+.live .capture h2 { font-size: clamp(2.1rem, 3.5vw, 3.12rem); }
 .live .map > .stay, .live .build > .stay { justify-content: flex-start; align-items: center; text-align: center; padding-top: calc(var(--bar) + clamp(1.8rem, 6vh, 4.4rem)); }
 .live .map .say, .live .build .say { max-width: 56rem; }
 .live .map .say p, .live .build .say p { max-width: 42rem; margin-inline: auto; text-wrap: balance; }
