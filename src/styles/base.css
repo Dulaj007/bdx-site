@@ -22,7 +22,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { font-family: var(--sans); font-size: 100%; color: var(--ink); background: var(--paper); -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+/* on a large screen everything grows together: the letters, the column they stand in, and with it the stage */
+html { font-family: var(--sans); font-size: max(100%, min(6.4px + min(.6667vw, 1.0667vh), 26px)); color: var(--ink); background: var(--paper); -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
 body { margin: 0; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
 ol, ul { list-style: none; }

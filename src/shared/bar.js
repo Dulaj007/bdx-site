@@ -12,4 +12,5 @@ export function watchBar(also = () => false) {
   };
   addEventListener("scroll", look, { passive: true });
   look();
+  return look;
 }

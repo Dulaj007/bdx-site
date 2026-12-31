@@ -145,7 +145,7 @@ export function shadow(ink = "20,22,32") {
 export function gleam() {
   return canvas(256, 256, (g) => {
     const band = g.createLinearGradient(20, 60, 236, 196);
-    [[0, 0], [0.3, 0.02], [0.46, 0.13], [0.54, 0.13], [0.7, 0.02], [1, 0]].forEach(([at, much]) => band.addColorStop(at, `rgba(205,218,255,${much})`));
+    [[0, 0], [0.28, 0.012], [0.46, 0.075], [0.54, 0.075], [0.72, 0.012], [1, 0]].forEach(([at, much]) => band.addColorStop(at, `rgba(205,218,255,${much})`));
     g.fillStyle = band;
     g.fillRect(0, 0, 256, 256);
   }, 1);

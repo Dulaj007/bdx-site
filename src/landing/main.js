@@ -31,6 +31,7 @@ const flood = document.getElementById("flood");
 const scenes = [...document.querySelectorAll(".scene")];
 const end = document.querySelector(".end");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const low = matchMedia("(max-height: 29rem) and (min-aspect-ratio: 1/1)");  // a phone on its side has no room for the words and the stage
 
 let edges = [];
 let tall = 1;
@@ -61,18 +62,21 @@ async function start() {
   const pictures = askForPictures();
   const [{ makeStage }, { default: Lenis }] = await Promise.all([import("./stage.js"), import("lenis"), document.fonts.load('600 40px "Archivo Variable"'), document.fonts.load('500 20px "JetBrains Mono Variable"')]);
   const stage = await makeStage(canvas, pictures, { loops: has("0.2.14") });
-  root.classList.add("live");
   let last = -1;
   const smooth = new Lenis({ lerp: 0.11, anchors: { offset: -90 } });
   const [hero, build] = [document.querySelector(".hero"), document.querySelector(".build")];
-  const [title, words, lastWords] = [hero.querySelector("h1"), hero.querySelector(".hold"), end.querySelector(".hold")];
+  const title = hero.querySelector("h1");
+  const endOf = (words) => words.offsetTop + words.offsetHeight;
   const fit = () => {
+    root.classList.toggle("live", !low.matches);
+    if (low.matches) ground.classList.remove("dark");
     measure();
     hero.style.setProperty("--title", "0px");
     const line = document.createRange();
     line.selectNodeContents(title);
     hero.style.setProperty("--title", `${Math.round(line.getBoundingClientRect().height)}px`);
-    stage.room(words.offsetTop + words.offsetHeight, lastWords.offsetTop + lastWords.offsetHeight);
+    stage.room({ start: endOf(hero.querySelector(".hold")), map: endOf(document.querySelector(".map .say")), build: endOf(build.querySelector(".say")), end: endOf(end.querySelector(".hold")) });
+    lookAtBar();
     last = -1;
   };
   fit();
@@ -84,6 +88,8 @@ async function start() {
   if (matchMedia("(hover: hover)").matches) addEventListener("pointermove", (e) => { aim.x = (e.clientX / innerWidth) * 2 - 1; aim.y = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
   const frame = (now) => {
     smooth.raf(now);
+    requestAnimationFrame(frame);
+    if (low.matches) return;
     const s = position();
     const moving = Math.abs(aim.x - tilt.x) + Math.abs(aim.y - tilt.y) > 0.002;
     tilt.x += (aim.x - tilt.x) * 0.06;
@@ -101,15 +107,16 @@ async function start() {
     }
     if (s !== last) {
       ground.classList.toggle("dark", s >= 1);
-      if (s < 1) hero.style.setProperty("--gone", clamp((s - 0.02) / 0.16).toFixed(3));
+      if (s < 1) {
+        hero.style.setProperty("--gone", clamp((s - 0.02) / 0.16).toFixed(3));
+        hero.style.setProperty("--away", clamp((s - 0.1) / 0.14).toFixed(3));  // the big words leave before the window is there
+      }
       build.style.setProperty("--come", clamp((s - 4.93) / 0.06).toFixed(3));  // its words wait until the cards have made room
       turnLines(s);
     }
     last = s;
-    requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-  watchBar(() => { const s = position(); return s > 0.8 && s < 4; });
   canvas.classList.add("ready");
   root.dataset.stage = "ready";
   stage.warm();
@@ -123,13 +130,14 @@ function able() {
   return Boolean(test);
 }
 
-/** The page without the stage: the dark scenes have a ground of their own. */
+/** The page without the stage: words and pictures. */
 function plain() {
   root.classList.remove("live");
   root.dataset.stage = "none";
-  scenes.slice(1, 4).forEach((scene) => { scene.dataset.ground = "dark"; });
-  watchBar();
 }
 
-if (able()) start().catch((error) => { plain(); console.error(error); });
-else plain();
+const lookAtBar = watchBar(() => root.classList.contains("live") && position() > 0.8 && position() < 1);
+const begin = () => start().catch((error) => { plain(); console.error(error); });
+if (!able()) plain();
+else if (low.matches) { plain(); low.addEventListener("change", begin, { once: true }); }
+else begin();

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const PAGES = { home: "/", documentation: "/documentation/" };
-const SIZES = { phone: { width: 390, height: 844 }, tablet: { width: 820, height: 1100 }, desktop: { width: 1440, height: 900 } };
+const SIZES = { phone: { width: 390, height: 844 }, tablet: { width: 820, height: 1100 }, desktop: { width: 1440, height: 900 }, "large screen": { width: 2560, height: 1350 } };
 
 /** Everything that goes wrong on a page while it is open. */
 function watch(page) {
@@ -108,4 +108,67 @@ test("on a phone the contents open and close", async ({ page }) => {
   await page.locator("#contents").getByRole("link", { name: "The flow map" }).click();
   await expect(page.locator("#contents")).toBeHidden();
   await expect(page.locator("#map h2")).toBeInViewport();
+});
+
+/** How much of the words that can be read now has something of the 3D scene over or under it, from 0 to 1. */
+async function covered(page) {
+  const lines = await page.evaluate(() => [...document.querySelectorAll(":is(.scene, .end) :is(h1, h2, h3, p, small, .press, .more)")].flatMap((part) => {
+    let seen = 1;
+    for (let up = part; up; up = up.parentElement) seen *= Number(getComputedStyle(up).opacity);
+    if (seen < 0.25 || (part.tagName === "P" && part.closest(".turns li:not(.on)"))) return [];
+    const words = document.createRange();
+    words.selectNodeContents(part);
+    return [...words.getClientRects()].filter((line) => line.bottom > 0 && line.top < innerHeight).map(({ left, top, right, bottom }) => [left, top, right, bottom]);
+  }));
+  const style = await page.addStyleTag({ content: "html, body { background: transparent !important } body > *:not(#stage), main * { visibility: hidden !important }" });
+  await page.waitForTimeout(100);
+  const picture = (await page.screenshot({ omitBackground: true })).toString("base64");
+  await style.evaluate((element) => element.remove());
+  return page.evaluate(async ([from, all]) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${from}`)).blob());
+    const canvas = new OffscreenCanvas(image.width, image.height).getContext("2d");
+    canvas.drawImage(image, 0, 0);
+    const { data } = canvas.getImageData(0, 0, image.width, image.height);
+    const unit = image.width / innerWidth;
+    let [every, under] = [0, 0];
+    for (const [left, top, right, bottom] of all) {
+      for (let y = Math.max(0, Math.floor(top * unit)); y < Math.min(image.height, bottom * unit); y += 1) {
+        for (let x = Math.max(0, Math.floor(left * unit)); x < Math.min(image.width, right * unit); x += 1) {
+          every += 1;
+          if (data[(y * image.width + x) * 4 + 3] > 200) under += 1;  // a shadow or a glow is not in the way
+        }
+      }
+    }
+    return every ? under / every : 0;
+  }, [picture, lines]);
+}
+
+for (const [width, height] of [[2560, 1350], [1920, 950], [1366, 650], [1024, 768], [820, 1180], [360, 640]]) {
+  test(`the 3D scene leaves the words free on ${width} by ${height}`, async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 0.5 });
+    await page.goto("/");
+    await page.waitForSelector("html[data-stage=ready]");
+    for (const place of [0, 0.1, 0.45, 1.3, 2.15, 2.5, 3.35, 4.55, 5.5, 6.7, 6.95, 7]) {
+      await page.evaluate((s) => {
+        const scene = document.querySelectorAll(".scene")[Math.floor(s)];
+        const end = document.querySelector(".end");
+        window.scrollTo({ top: scene ? scene.offsetTop + (s % 1) * scene.offsetHeight : end.offsetTop + (s - 7) * innerHeight, behavior: "instant" });
+      }, place);
+      await page.waitForTimeout(600);
+      expect(await covered(page), `at ${place}`).toBeLessThan(0.005);
+    }
+    await page.close();
+  });
+}
+
+test("a phone turned on its side gets the pictures, and the 3D scene when it is turned back", async ({ page }) => {
+  await page.setViewportSize(SIZES.phone);
+  await page.goto("/");
+  await page.waitForSelector("html.live[data-stage=ready]");
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(page.locator("html")).not.toHaveClass(/live/);
+  await expect(page.locator(".press-it .still")).toBeVisible();
+  await page.setViewportSize(SIZES.phone);
+  await expect(page.locator("html")).toHaveClass(/live/);
+  await expect(page.locator(".press-it .still")).toBeHidden();
 });
