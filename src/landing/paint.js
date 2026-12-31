@@ -1,4 +1,4 @@
-// What is printed on the things of the stage: cards, code sheets and the plates inside the recorder, painted on canvases.
+// What is printed on the things of the stage: cards, files of code and the website, painted on canvases.
 import { CanvasTexture, SRGBColorSpace } from "three";
 
 const SANS = '"Archivo Variable", system-ui, sans-serif';
@@ -26,9 +26,9 @@ const ICONS = {
 /** A card of the flow map: its number, what kind of step it is, and its words. */
 export function card(number, icon, text) {
   return canvas(768, 288, (g, w, h) => {
-    g.fillStyle = "#1c1d24";
+    g.fillStyle = "#1e2026";
     g.fillRect(0, 0, w, h);
-    g.fillStyle = "#2b2d38";
+    g.fillStyle = "#30333d";
     g.beginPath();
     g.roundRect(38, 74, 140, 140, 32);
     g.fill();
@@ -53,15 +53,15 @@ export function card(number, icon, text) {
 }
 
 /** A file of the built bot. */
-export function sheet(name, code, width = 1000, height = 1120) {
+export function sheet(name, code, width = 1000, height = 987) {
   return canvas(width, height, (g, w, h) => {
-    g.fillStyle = "#ffffff";
+    g.fillStyle = "#1e2026";
     g.fillRect(0, 0, w, h);
-    g.fillStyle = "#15161b";
-    g.fillRect(0, 0, w, 116);
-    g.fillStyle = "#ffffff";
-    g.font = `600 46px ${SANS}`;
-    g.fillText(name, 48, 74);
+    g.fillStyle = "#2b2d36";
+    g.fillRect(0, 0, w, 96);
+    g.fillStyle = "#f3f4f8";
+    g.font = `600 38px ${SANS}`;
+    g.fillText(name, 48, 62);
     g.font = `500 27px ${MONO}`;
     code.split("\n").forEach((line, n) => {
       const y = 186 + n * 45;
@@ -69,78 +69,38 @@ export function sheet(name, code, width = 1000, height = 1120) {
       const plain = note < 0 ? line : line.slice(0, note);
       let x = 48;
       for (const [word] of plain.matchAll(/"[^"]*"|\b(?:def|for|from|import|with|return|if|None)\b|[^"]/g)) {
-        g.fillStyle = word[0] === '"' && word.length > 1 ? "#0a7d5a" : word.length > 1 ? "#3557c7" : "#262a35";
+        g.fillStyle = word[0] === '"' && word.length > 1 ? "#ffb86b" : word.length > 1 ? "#ff7b93" : "#eceef4";
         g.fillText(word, x, y);
         x += g.measureText(word).width;
       }
       if (note >= 0) {
-        g.fillStyle = "#6c7282";
+        g.fillStyle = "#8f95a5";
         g.fillText(line.slice(note), x, y);
       }
     });
   });
 }
 
-/** The privacy check: a plate full of small holes. What was typed does not fit through. */
-export function filter() {
-  return canvas(1000, 1520, (g, w, h) => {
-    g.fillStyle = "#f4b04f";
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = "#5a3405";
-    for (let y = 40; y < h; y += 40) {
-      for (let x = 40 + ((y / 40) % 2) * 20; x < w; x += 40) {
-        g.beginPath();
-        g.arc(x, y, 9, 0, 7);
-        g.fill();
-      }
-    }
-    g.fillStyle = "#f4b04f";
-    g.fillRect(90, 560, 820, 400);
-    g.fillStyle = "#3a2102";
-    g.font = `700 104px ${SANS}`;
-    g.fillText("Order number", 150, 700);
-    g.fillRect(150, 780, 640, 96);
-  });
-}
-
-/** What does the capturing: a board with its tracks. */
-export function board() {
-  return canvas(1000, 1520, (g, w, h) => {
-    g.fillStyle = "#2f55e0";
-    g.fillRect(0, 0, w, h);
-    g.strokeStyle = "#c3d1ff";
-    g.lineWidth = 7;
+/** The top of a browser window: back, forward, the address, and the window's own three buttons. */
+export function addressBar(address) {
+  return canvas(1728, 83, (g, w, h) => {
+    const unit = w / 1080;
+    g.scale(unit, unit);
+    g.fillStyle = "#e4e6ec";
+    g.fillRect(0, 0, 1080, h);
+    g.fillStyle = "#ffffff";
+    g.beginPath();
+    g.roundRect(112, 10, 560, 32, 16);
+    g.fill();
+    g.fillStyle = "#4b4f5c";
+    g.font = `500 16px ${SANS}`;
+    g.textBaseline = "middle";
+    g.fillText(address, 132, 27);
+    g.strokeStyle = "#5d616e";
+    g.lineWidth = 1.8;
+    g.lineCap = "round";
     g.lineJoin = "round";
-    const eye = [500, 560];
-    for (let n = 0; n < 26; n += 1) {
-      const left = n % 2 === 0;
-      const x = left ? 60 : w - 60;
-      const y = 90 + n * 54;
-      const knee = left ? 150 + (n % 7) * 26 : w - 150 - (n % 7) * 26;
-      const turn = y < eye[1] ? 60 : -60;
-      g.globalAlpha = 0.45 + (n % 3) * 0.2;
-      g.beginPath();
-      g.moveTo(x, y);
-      g.lineTo(knee, y);
-      g.lineTo(knee + (left ? 60 : -60), y + turn);
-      g.lineTo(eye[0] + (left ? -230 : 230), y + turn);
-      g.stroke();
-      g.globalAlpha = 1;
-      g.fillStyle = "#ffffff";
-      g.beginPath();
-      g.arc(x, y, 13, 0, 7);
-      g.fill();
-    }
-  });
-}
-
-/** The plate the flow map lies on. */
-export function mapPlate() {
-  return canvas(1000, 1520, (g, w, h) => {
-    g.fillStyle = "#6b3df0";
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = "#9674ff";
-    for (let y = 40; y < h; y += 56) for (let x = 40; x < w; x += 56) g.fillRect(x, y, 5, 5);
+    for (const line of ["M38 19l-7 7 7 7M31 26h16", "M76 19l7 7-7 7M83 26H67", "M938 26h12", "M985 20h12v12h-12z", "M1033 20l12 12M1045 20l-12 12"]) g.stroke(new Path2D(line));
   });
 }
 
@@ -171,19 +131,27 @@ export function signIn() {
   });
 }
 
-/** A soft round shadow. */
-export function shadow() {
+/** Something soft and round: a shadow, or a little light. `ink` is its colour, as "r,g,b". */
+export function shadow(ink = "20,22,32") {
   return canvas(256, 256, (g) => {
     const soft = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-    soft.addColorStop(0, "rgba(0,0,0,.62)");
-    soft.addColorStop(0.45, "rgba(0,0,0,.3)");
-    soft.addColorStop(1, "rgba(0,0,0,0)");
+    [[0, 0.62], [0.35, 0.4], [0.7, 0.11], [1, 0]].forEach(([at, much]) => soft.addColorStop(at, `rgba(${ink},${much})`));
     g.fillStyle = soft;
     g.fillRect(0, 0, 256, 256);
   }, 1);
 }
 
-/** A few words on nothing, for the keys and the band of a loop. */
+/** A soft slanting band of light, for glass. */
+export function gleam() {
+  return canvas(256, 256, (g) => {
+    const band = g.createLinearGradient(20, 60, 236, 196);
+    [[0, 0], [0.3, 0.02], [0.46, 0.13], [0.54, 0.13], [0.7, 0.02], [1, 0]].forEach(([at, much]) => band.addColorStop(at, `rgba(205,218,255,${much})`));
+    g.fillStyle = band;
+    g.fillRect(0, 0, 256, 256);
+  }, 1);
+}
+
+/** A few words on nothing, for the band of a loop. */
 export function words(text, ink, size = 150) {
   return canvas(512, 256, (g, w, h) => {
     g.fillStyle = ink;

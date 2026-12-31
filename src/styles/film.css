@@ -1,16 +1,16 @@
 /* A film and its parts. It stands on a dark ground on both pages. */
-.film { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem); gap: 1.25rem 1.6rem; align-items: start; color: var(--white); }
-.film video { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 1rem; background: #0b0b0e; }
-.film-says { margin-top: .95rem; min-height: 3.2em; max-width: 48rem; font-size: 1.12rem; line-height: 1.45; }
+.film { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem); gap: 1.4rem 2rem; align-items: start; color: var(--white); }
+.film video { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 1.25rem; background: #131417; }
+.film-says { margin-top: 1.1rem; min-height: 3em; max-width: 48rem; font-size: 1.16rem; line-height: 1.45; color: var(--soft-dark); }
 .film-parts { display: grid; }
-.film-parts button { position: relative; display: flex; justify-content: space-between; gap: 1rem; align-items: center; width: 100%; min-height: 2.75rem; padding: .3rem .2rem; text-align: left; color: #b9bdca; border-bottom: 1px solid #34363f; transition: color .2s; }
+.film-parts button { position: relative; display: flex; justify-content: space-between; gap: 1rem; align-items: center; width: 100%; min-height: 3rem; padding: .3rem 0; text-align: left; color: var(--soft-dark); border-bottom: 1px solid var(--hair-dark); transition: color .2s; }
 .film-parts button:hover, .film-parts .on { color: var(--white); }
-.film-parts .on span { font-weight: 640; }
+.film-parts .on span { font-weight: 600; }
 .film-parts time { font-size: .92rem; font-variant-numeric: tabular-nums; }
 .film-parts i { position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px; background: var(--red-bright); transform: scaleX(0); transform-origin: 0 50%; }
 .film-parts .on i { transform: scaleX(var(--done, 0)); }
 /* choosing between two things */
-.pick { display: inline-flex; gap: .3rem; margin: 2.2rem 0 1.4rem; padding: .3rem; border-radius: 1.05rem; background: #2b2d37; }
-.pick button { min-height: 2.85rem; padding: 0 1.2rem; border-radius: .8rem; font-weight: 600; }
-.pick button[aria-pressed="true"] { background: var(--white); color: var(--ink); }
+.pick { display: inline-flex; gap: .2rem; margin: 2rem 0 1.8rem; padding: .25rem; border-radius: 3rem; background: #26272c; color: #d9dbe2; }
+.pick button { min-height: 2.75rem; padding: 0 1.3rem; border-radius: 3rem; font-weight: 540; transition: background .25s, color .25s; }
+.pick button[aria-pressed="true"] { background: #f4f4f7; color: var(--ink); }
 @media (max-width: 60rem) { .film { grid-template-columns: minmax(0, 1fr); } }

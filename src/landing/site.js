@@ -1,14 +1,14 @@
-// The website that gets recorded: a slab with its page, the parts that are clicked, the mouse, and the notes that fly into the recorder.
-import { ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Shape, Vector3 } from "three";
+// The website that gets recorded: a browser window with its page, the parts that are clicked, the mouse, and the notes that fly into BDX's list.
+import { ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Shape, Vector3 } from "three";
 import { CLICKS } from "./moments.js";
-import { card } from "./paint.js";
-import { flat, solid } from "./recorder.js";
+import { addressBar, card } from "./paint.js";
+import { flat, solid } from "./shapes.js";
 import { between, clamp, mix } from "./track.js";
 
-const PAGE = { w: 1080, h: 760 };
-export const SLAB = { w: 5.4, h: 5.4 * (760 / 1080) };
-const UNIT = SLAB.w / PAGE.w;
-const DEEP = 0.08;
+const PAGE = { w: 1080, h: 760, bar: 52 };
+const UNIT = 5.4 / PAGE.w;
+const SLAB = { w: 5.4, h: (PAGE.h + PAGE.bar) * UNIT };
+const DEEP = 0.05;
 
 // each part: which page it is on, its box there, and the note BDX makes of it
 const PARTS = [
@@ -18,18 +18,13 @@ const PARTS = [
   { page: 1, box: [90, 342, 114, 48], icon: "click", note: 'Clicked|"Approve"' },
 ];
 
-function cut(picture, [x, y, w, h]) {
-  const geometry = flat(w * UNIT, h * UNIT, 0.035);
-  const uv = geometry.attributes.uv;
-  for (let n = 0; n < uv.count; n += 1) uv.setXY(n, (x + uv.getX(n) * w) / PAGE.w, 1 - (y + (1 - uv.getY(n)) * h) / PAGE.h);
-  return new Mesh(geometry, new MeshBasicMaterial({ map: picture, toneMapped: false }));
-}
+const printed = (geometry, map) => new Mesh(geometry, new MeshBasicMaterial({ map, toneMapped: false }));
 
-function theMouse() {
+export function theMouse() {
   const shape = new Shape();
   [[0, 0], [0, -0.42], [0.1, -0.33], [0.165, -0.475], [0.235, -0.445], [0.17, -0.305], [0.3, -0.3]].forEach(([x, y], n) => (n ? shape.lineTo(x, y) : shape.moveTo(x, y)));
   const cast = (depth, edge) => new ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: edge, bevelThickness: 0.012, bevelSegments: 3 });
-  const body = new Mesh(cast(0.05, 0.004), new MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.3, clearcoat: 1 }));
+  const body = new Mesh(cast(0.05, 0.004), new MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
   const edge = new Mesh(cast(0.03, 0.034), new MeshStandardMaterial({ color: 0x15161b, roughness: 0.5 }));
   edge.position.z = -0.02;
   const mouse = new Group();
@@ -39,24 +34,26 @@ function theMouse() {
 
 export function makeSite(pages) {
   const whole = new Group();
-  const body = new Mesh(solid(SLAB.w + 0.1, SLAB.h + 0.1, DEEP, 0.09, 0.02), new MeshPhysicalMaterial({ color: 0xe9e7df, roughness: 0.5, clearcoat: 0.3 }));
-  whole.add(body);
+  const body = new Mesh(solid(SLAB.w + 0.014, SLAB.h + 0.014, DEEP, 0.05, 0.007), new MeshStandardMaterial({ color: 0xc9ccd6, metalness: 0.3, roughness: 0.4 }));
+  const top = printed(flat(SLAB.w, PAGE.bar * UNIT, 0.05), addressBar("orders.example"));
+  top.position.set(0, (SLAB.h - PAGE.bar * UNIT) / 2, DEEP / 2 + 0.001);
+  whole.add(body, top);
   const sheets = pages.map((picture, n) => {
-    const sheet = new Mesh(flat(SLAB.w, SLAB.h, 0.06), new MeshBasicMaterial({ map: picture, toneMapped: false, transparent: n > 0 }));
-    sheet.position.z = DEEP / 2 + 0.002 + n * 0.002;
+    const sheet = new Mesh(flat(SLAB.w, PAGE.h * UNIT, 0.045), new MeshBasicMaterial({ map: picture, toneMapped: false, transparent: n > 0 }));
+    sheet.position.set(0, (-PAGE.bar * UNIT) / 2, DEEP / 2 + 0.002 + n * 0.002);
     whole.add(sheet);
     return sheet;
   });
 
   const parts = PARTS.map((part, n) => {
     const [x, y, w, h] = part.box;
-    const middle = new Vector3((x + w / 2) * UNIT - SLAB.w / 2, SLAB.h / 2 - (y + h / 2) * UNIT, DEEP / 2 + 0.008);
+    const middle = new Vector3((x + w / 2) * UNIT - SLAB.w / 2, SLAB.h / 2 - (PAGE.bar + y + h / 2) * UNIT, DEEP / 2 + 0.008);
     const lifted = new Group();
     const block = new Mesh(solid(w * UNIT + 0.012, h * UNIT + 0.012, 0.06, 0.035, 0.01), new MeshStandardMaterial({ color: 0xd8d6cd, roughness: 0.6 }));
     block.position.z = -0.032;
-    const face = cut(pages[part.page], part.box);
+    const face = printed(flat(w * UNIT, h * UNIT, 0.035, part.box, [PAGE.w, PAGE.h]), pages[part.page]);
     const ring = new Mesh(solid(w * UNIT + 0.12, h * UNIT + 0.12, 0.03, 0.07, 0.008, { w: w * UNIT + 0.05, h: h * UNIT + 0.05, r: 0.045, y: 0 }),
-      new MeshBasicMaterial({ color: 0xf4a62a, toneMapped: false }));
+      new MeshBasicMaterial({ color: 0xf0314a, toneMapped: false }));
     lifted.add(block, face, ring);
     lifted.position.copy(middle);
     const note = new Mesh(flat(1.7, 0.6375, 0.12), new MeshBasicMaterial({ map: card(n + 1, part.icon, part.note), toneMapped: false }));
@@ -70,7 +67,7 @@ export function makeSite(pages) {
 
   return {
     whole,
-    /** Put everything where it is at this moment. `door` is where the recorder's list is, seen from the slab. Returns how many notes have arrived. */
+    /** Put everything where it is at this moment. `door` is where BDX's list is, seen from the website. Returns how many notes have arrived. */
     at(p, door) {
       let arrived = 0;
       const turned = between(p, CLICKS[2] + 0.075, CLICKS[2] + 0.12);

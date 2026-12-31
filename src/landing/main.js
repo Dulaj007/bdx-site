@@ -4,6 +4,7 @@ import "../styles/demo.css";
 import "../styles/film.css";
 import "../styles/landing.css";
 import { ways } from "../docs/content/ways.js";
+import { watchBar } from "../shared/bar.js";
 import { mount } from "../shared/demo.js";
 import { mountFilm } from "../shared/film.js";
 import { fillIn, has } from "../shared/release.js";
@@ -64,11 +65,14 @@ async function start() {
   let last = -1;
   const smooth = new Lenis({ lerp: 0.11, anchors: { offset: -90 } });
   const hero = document.querySelector(".hero");
-  const [title, words] = [hero.querySelector("h1 span:last-child"), hero.querySelector(".hold")];
+  const [title, words, lastWords] = [hero.querySelector("h1"), hero.querySelector(".hold"), end.querySelector(".hold")];
   const fit = () => {
     measure();
-    const top = hero.querySelector(".stay").getBoundingClientRect().top;
-    stage.room(title.getBoundingClientRect().bottom - top, words.getBoundingClientRect().top - top);
+    hero.style.setProperty("--title", "0px");
+    const line = document.createRange();
+    line.selectNodeContents(title);
+    hero.style.setProperty("--title", `${Math.round(line.getBoundingClientRect().height)}px`);
+    stage.room(words.offsetTop + words.offsetHeight, lastWords.offsetTop + lastWords.offsetHeight);
     last = -1;
   };
   fit();
@@ -88,21 +92,23 @@ async function start() {
     canvas.style.visibility = shown ? "visible" : "hidden";
     if (shown && (s !== last || moving || (s > 4.3 && s < 4.9))) {
       stage.draw(s, tilt, now / 1000);
-      const grown = clamp((s - 0.47) / 0.45);
+      const grown = clamp((s - 0.53) / 0.42);
       if (s < 1.02) {
         const from = stage.button();
         flood.style.clipPath = `circle(${grown * grown * Math.hypot(innerWidth, innerHeight) * 1.05}px at ${from.x}px ${from.y}px)`;
       }
-      flood.style.visibility = s > 0.46 && s < 1.02 ? "visible" : "hidden";
+      flood.style.visibility = s > 0.52 && s < 1.02 ? "visible" : "hidden";
     }
     if (s !== last) {
       ground.classList.toggle("dark", s >= 1);
+      if (s < 1) hero.style.setProperty("--gone", clamp((s - 0.02) / 0.16).toFixed(3));
       turnLines(s);
     }
     last = s;
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+  watchBar(() => { const s = position(); return s > 0.8 && s < 4; });
   canvas.classList.add("ready");
   root.dataset.stage = "ready";
   stage.warm();
@@ -116,5 +122,13 @@ function able() {
   return Boolean(test);
 }
 
-if (able()) start().catch((error) => { root.classList.remove("live"); root.dataset.stage = "none"; console.error(error); });
-else root.dataset.stage = "none";
+/** The page without the stage: the dark scenes have a ground of their own. */
+function plain() {
+  root.classList.remove("live");
+  root.dataset.stage = "none";
+  scenes.slice(1, 4).forEach((scene) => { scene.dataset.ground = "dark"; });
+  watchBar();
+}
+
+if (able()) start().catch((error) => { plain(); console.error(error); });
+else plain();
