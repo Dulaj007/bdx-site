@@ -185,10 +185,10 @@ export async function makeStage(canvas, pictures, { loops }) {
       flow.write(wrote, narrow);
       flow.run(clock, between(s, 4.3, 4.45) * (1 - between(s, 4.82, 4.9)));
       const flatten = at([[4, 1], [4.8, 0.72], [5, 0]], s);
-      const floor = narrow ? half.w / 6.7 : Math.min(half.w / 5.5, (size.h * unit) / 6.2);
+      const floor = narrow ? half.w / 6.7 : Math.min(half.w / 6.1, (size.h * unit) / 6.9);
       const files = narrow ? Math.min(half.w / 2.2, (size.h * 0.4 * unit) / 2.9) : Math.min((half.w * 1.8) / 8.5, (size.h * 0.56 * unit) / 2.9);
       flow.whole.scale.setScalar(mix(files, floor, flatten));
-      flow.whole.position.set(half.w * 0.06 * flatten, half.h * mix(narrow ? -0.2 : -0.3, narrow ? -0.22 : -0.3, flatten), 0);
+      flow.whole.position.set(half.w * 0.06 * flatten, half.h * mix(narrow ? -0.2 : -0.3, narrow ? -0.22 : -0.37, flatten), 0);
       flow.whole.position.y += clamp((s - 5 - BUILD_STAYS) / (1 - BUILD_STAYS)) * half.h * 2;
       flow.floor.rotation.set(-0.86 * flatten, 0, -0.14 * flatten + (s - 4.4) * 0.14);
       flow.whole.rotation.y = tilt.x * 0.05;

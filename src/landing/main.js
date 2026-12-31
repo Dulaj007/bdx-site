@@ -64,7 +64,7 @@ async function start() {
   root.classList.add("live");
   let last = -1;
   const smooth = new Lenis({ lerp: 0.11, anchors: { offset: -90 } });
-  const hero = document.querySelector(".hero");
+  const [hero, build] = [document.querySelector(".hero"), document.querySelector(".build")];
   const [title, words, lastWords] = [hero.querySelector("h1"), hero.querySelector(".hold"), end.querySelector(".hold")];
   const fit = () => {
     measure();
@@ -102,6 +102,7 @@ async function start() {
     if (s !== last) {
       ground.classList.toggle("dark", s >= 1);
       if (s < 1) hero.style.setProperty("--gone", clamp((s - 0.02) / 0.16).toFixed(3));
+      build.style.setProperty("--come", clamp((s - 4.93) / 0.06).toFixed(3));  // its words wait until the cards have made room
       turnLines(s);
     }
     last = s;
