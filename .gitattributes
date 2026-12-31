@@ -4,3 +4,4 @@
 *.webp binary
 *.mp4 binary
 *.zip binary
+*.bat text eol=crlf
