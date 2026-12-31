@@ -68,6 +68,7 @@ a button that only a picture can find. You need Windows and Python 3.12 or newer
 
 3. Copy .env.example to .env, open .env and fill it in, for example:
 
+       APP_PATH=C:\\Dock Desk\\DockDesk.exe
        STEP1_ORDER_NUMBER=QX-2004
        STEP1_QUANTITY=48
 
