@@ -1,7 +1,7 @@
 // Dock Desk: a made-up Windows program to record and to run the bot against. Nothing in it is real.
 // Build it with the compiler that comes with Windows: build_dock_desk.bat
 // It has ordinary boxes, a list, a menu and a table, and an area it paints itself: that one tells Windows nothing about its buttons, so BDX has to
-// find them by how they look. With a file named "studio" beside it, it writes where its parts are, for the studio's mouse.
+// find them by how they look. With a file named "studio" beside it, it writes where its parts are and which box is typed in, for the studio's mouse.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -109,6 +109,8 @@ class DockDesk : Form
         MainMenuStrip = menu;
         Shown += (s, e) => grid.ClearSelection();
         if (!File.Exists(Path.Combine(Here, "studio"))) return;
+        foreach (TextBox box in new[] { order, amount }) { string was = ""; TextBox mine = box;
+            mine.TextChanged += (s, e) => { if (was == "" && mine.Text != "") File.AppendAllText(Path.Combine(Here, "typed.txt"), mine.Name + "\n"); was = mine.Text; }; }
         var tick = new Timer { Interval = 150 };
         tick.Tick += (s, e) => TellWhere();
         tick.Start();

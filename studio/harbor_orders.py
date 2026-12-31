@@ -28,6 +28,12 @@ th{height:46px;font-size:14px;color:#5b6472;background:#faf9f5}tr:last-child td{
 SCRIPT = """const $ = (id) => document.getElementById(id);
 const tell = () => { const at = {}; document.querySelectorAll('[data-at]').forEach((e) => { const b = e.getBoundingClientRect(); if (b.width) at[e.dataset.at] = [b.left, b.top, b.width, b.height]; });
   fetch('/where', { method: 'POST', body: JSON.stringify({ page: document.title, scale: devicePixelRatio, size: [innerWidth, innerHeight], at }) }).catch(() => {}); };"""
+# for the studio: when the bot lights a part up, and when it presses it
+WATCH = """setInterval(tell, 200); let lit = '';
+const used = (what, b) => navigator.sendBeacon('/used', JSON.stringify([what, b.left + b.width / 2, b.top + b.height / 2]));
+const look = () => { const e = $('__bot_box'); const now = e ? e.style.left + e.style.top + e.style.width : ''; if (now && now !== lit) {
+  const [x, y, w, h] = ['left', 'top', 'width', 'height'].map((k) => parseFloat(e.style[k])); used('lit', { left: x, top: y, width: w, height: h }); } lit = now; requestAnimationFrame(look); };
+look(); ['focusin', 'pointerdown'].forEach((kind) => addEventListener(kind, (e) => used('pressed', e.target.getBoundingClientRect()), true));"""
 SIGN_IN = """<h1>Sign in</h1><p>Your orders are behind this door.</p><form id="f"><div><label for="user">User name</label><input id="user" data-at="user" autocomplete="off"></div>
 <div><label for="password">Password</label><input id="password" type="password" data-at="password" autocomplete="off"></div><button data-at="sign in">Sign in</button></form>
 <script>$('f').onsubmit = (e) => { e.preventDefault(); if ($('user').value && $('password').value) location = '/orders'; };</script>"""
@@ -43,12 +49,13 @@ ONE = """<h1>Order</h1><p>Check it, then approve it.</p><div class="card"><div><
 
 
 class Site:
-    """The website: `did` is what was done in it, `where` is where the parts of its page are, for the studio's mouse."""
+    """The website: `did` is what was done in it; `where` is where the parts of its page are and `used` what the bot touched, for the studio's mouse."""
 
     def __init__(self, tells: bool = False) -> None:
         self.did: list[str] = []
         self.where: dict[str, Any] = {}
         self.seen_at = 0.0
+        self.used: list[tuple[float, str, float, float]] = []
         site = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -60,7 +67,7 @@ class Site:
                 if not title:
                     self.send_error(404)
                     return
-                watch = "setInterval(tell, 200);" if tells else ""
+                watch = WATCH if tells else ""
                 self._send("text/html", f"<!doctype html><html lang=en><head><meta charset=utf-8><title>{title} - Harbor Orders</title><style>{STYLE}</style><script>{SCRIPT}{watch}</script></head>"
                                         f"<body><header><i></i><b>Harbor Orders</b></header><main>{body}</main></body></html>")
 
@@ -68,6 +75,8 @@ class Site:
                 body = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode("utf-8")
                 if self.path == "/did":
                     site.did.append(body)
+                elif self.path == "/used":
+                    site.used.append((time.monotonic(), *json.loads(body)))
                 else:
                     site.where, site.seen_at = json.loads(body), time.monotonic()
                 self._send("text/plain", "")
