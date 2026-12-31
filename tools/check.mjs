@@ -28,8 +28,6 @@ function there(path) {
 const all = files(DIST);
 const pages = all.filter((f) => extname(f) === ".html");
 const ids = new Map(pages.map((p) => [p, new Set([...readFileSync(p, "utf8").matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))]));
-const made = readFileSync(join(ROOT, "src/docs/anchors.json"), "utf8");  // the parts of the documentation its script makes
-JSON.parse(made).forEach((id) => ids.get(join(DIST, "documentation", "index.html"))?.add(id));
 
 for (const page of pages) {
   const html = readFileSync(page, "utf8");
