@@ -6,12 +6,12 @@ on a website or in a Windows program, plays it back and builds a Python bot that
 **See it:** [bdx.ydulaj.com](https://bdx.ydulaj.com) and [bdx.ydulaj.com/documentation](https://bdx.ydulaj.com/documentation). Until that domain is
 set up, the same pages are at [dulaj007.github.io/bdx-site](https://dulaj007.github.io/bdx-site/).
 
-![Show it once. BDX as a small recorder with a big red button](public/social.jpg)
+![Show it once. Below the words, BDX’s window with a mouse on its big red button](public/social.jpg)
 
 ## What is on it
 
-- **The landing page:** one 3D scene that the scroll drives. BDX is a small recorder that takes notes on a website, opens up to show its layers, lays
-  the job out as a map and turns it into code. Without 3D, or with less motion asked for, the same story is told with words and pictures.
+- **The landing page:** one 3D scene that the scroll drives. BDX's own window takes the press on its red button, takes notes on a website, lets its
+  parts lift off, lays the job out as a map and turns it into code. Without 3D, or with less motion asked for, words and pictures tell the same story.
 - **The documentation:** every way to capture and every button, each with a small demo that plays while you read it. Getting started with a website
   and with a Windows program, both filmed for real, and the two bots those films end with.
 
