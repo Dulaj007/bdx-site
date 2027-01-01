@@ -406,7 +406,7 @@ kbd { display: inline-block; min-width: 1.7rem; padding: .1rem .45rem; border: 1
 /* it goes back under the cards: the line is turned round, so its upper half is what shows below them */
 .pull.violet { height: 92px; margin-top: -46px; background: none; border: 3px solid #a88bff; border-radius: 16px; clip-path: inset(0 0 50% 0); }
 .ask-box { position: absolute; inset: 0; z-index: 11; display: grid; place-items: center; background: rgb(10 11 14 / .6); }
-.ask-box > div { width: 332px; padding: 15px 17px; border: 1px solid #3a3d49; border-radius: 13px; background: #23252d; }
+.ask-box > div { width: 376px; padding: 15px 17px; border: 1px solid #3a3d49; border-radius: 13px; background: #23252d; }
 .ask-box > div > b { font-size: 15.5px; } .ask-box p { margin-top: 3px; color: #b6bac7; font-size: 12.5px; }
 .ask-box .ask-line { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 9px; color: #f1f2f6; }
 .picker { padding: 4px 10px; border-radius: 7px; background: #15161a; border: 1px solid #3a3d49; font-size: 12.5px; } .picker.plain { min-width: 70px; min-height: 28px; }
