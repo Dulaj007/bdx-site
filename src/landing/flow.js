@@ -78,13 +78,15 @@ export function makeFlow([orders, order], loops) {
   const band = new Group();
   if (loops) {
     const [a, b] = [cards[6].home, cards[4].home];
-    const curve = new CatmullRomCurve3([a.clone().setZ(0.1), new Vector3(a.x - 0.4, a.y + 0.1, 1.3), new Vector3(b.x + 0.4, b.y + 0.1, 1.3), b.clone().setZ(0.1)]);
+    const [from, to] = [new Vector3(a.x, a.y + 0.34, 0.06), new Vector3(b.x + 0.66, b.y + 0.3, 0.06)]; // at the cards' far edges, clear of their words
+    const curve = new CatmullRomCurve3([from, new Vector3(from.x - 0.4, from.y, 0.62), new Vector3(to.x + 0.4, to.y, 0.62), to]);
     const arc = new Mesh(new TubeGeometry(curve, 90, 0.045, 12), new MeshStandardMaterial({ color: 0x7a5cf0, roughness: 0.4 }));
     const badge = new Mesh(solid(0.86, 0.44, 0.08, 0.2, 0.014), new MeshStandardMaterial({ color: 0x7a5cf0, roughness: 0.4 }));
     const times = new Mesh(flat(0.84, 0.42, 0.01), new MeshBasicMaterial({ map: words("3 times", "#ffffff", 104), transparent: true, toneMapped: false }));
     times.position.z = 0.045;
     badge.add(times);
-    badge.position.set((a.x + b.x) / 2, a.y + 0.1, 1.42);
+    const top = curve.getPoint(0.5);
+    badge.position.set(top.x, top.y, top.z + 0.12); // it lies on the band, which passes under it
     band.add(arc, badge);
     floor.add(band);
   }
