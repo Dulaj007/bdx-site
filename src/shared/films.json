@@ -1,7 +1,7 @@
 {
  "web": {
-  "version": "0.2.13",
-  "seconds": 97.1,
+  "version": "0.2.14",
+  "seconds": 99.7,
   "captures": [
    "Opened /",
    "Typed into \"User name\"",
@@ -23,47 +23,47 @@
     "says": "Web is already chosen. Type the website's address and press the big button."
    },
    {
-    "at": 11.7,
+    "at": 12.63,
     "name": "Step 1: sign in",
     "says": "BDX opens a browser of its own. Every box and button you use lands in the list. What you type does not."
    },
    {
-    "at": 18.42,
+    "at": 19.52,
     "name": "Step 2: find the order",
     "says": "The + starts a new step. In a table, BDX remembers the row by its Order #, not by its place."
    },
    {
-    "at": 27.05,
+    "at": 28.23,
     "name": "Step 3: approve it",
     "says": "Approve, then point at the answer and press Ctrl+Alt+W: the bot will wait for it."
    },
    {
-    "at": 36.32,
+    "at": 37.52,
     "name": "Stop",
     "says": "Press the big button again. The recording is already kept; the name is only for you."
    },
    {
-    "at": 42.55,
+    "at": 44.25,
     "name": "See it on the map",
     "says": "Every capture is a card. The screens stand on the cards, with the spot BDX detected lit."
    },
    {
-    "at": 60.46,
+    "at": 62.14,
     "name": "Fill in the values",
     "says": "BDX never kept what was typed, so Play asks for it: in a file of your own, by name. These are made up."
    },
    {
-    "at": 74.29,
+    "at": 75.96,
     "name": "Watch it play",
     "says": "BDX hides, builds the bot and runs its own code. The small player says what is being done."
    },
    {
-    "at": 84.96,
+    "at": 87.47,
     "name": "Read the report",
     "says": "Every step, how long it took, and the reason when something fails."
    },
    {
-    "at": 92.24,
+    "at": 94.74,
     "name": "Build the bot",
     "says": "One press more, and the bot is a folder of plain Python: one file for each step."
    }
@@ -78,8 +78,8 @@
   }
  },
  "desktop": {
-  "version": "0.2.13",
-  "seconds": 117.8,
+  "version": "0.2.14",
+  "seconds": 117.3,
   "captures": [
    "Clicked \"File\"",
    "Appeared: pop-up",
@@ -101,47 +101,47 @@
     "says": "Choose Desktop, and point BDX at the program's .exe."
    },
    {
-    "at": 12.73,
+    "at": 12.59,
     "name": "Step 1: fill in the order",
     "says": "A menu, two boxes, a list, a tick and a button. BDX asks Windows for the real name of each one."
    },
    {
-    "at": 27.22,
+    "at": 27.05,
     "name": "Step 2: save it",
     "says": "A shortcut is a step too: Ctrl+S is captured as it is."
    },
    {
-    "at": 31.02,
+    "at": 30.89,
     "name": "Step 3: a button nothing can name",
     "says": "This area is painted by the program: it has no names. So choose Picture, press Snip, and show BDX the button."
    },
    {
-    "at": 59.92,
+    "at": 59.93,
     "name": "Stop",
     "says": "Press the big button again. The recording is already kept; the name is only for you."
    },
    {
-    "at": 65.92,
+    "at": 65.94,
     "name": "See it on the map",
     "says": "Every capture is a card. The screens stand on the cards, with the spot BDX detected lit."
    },
    {
-    "at": 83.84,
+    "at": 83.78,
     "name": "Fill in the values",
     "says": "BDX never kept what was typed, so Play asks for it: in a file of your own, by name. These are made up."
    },
    {
-    "at": 93.87,
+    "at": 93.85,
     "name": "Watch it play",
     "says": "BDX hides, builds the bot and runs its own code. The small player says what is being done."
    },
    {
-    "at": 105.59,
+    "at": 105.46,
     "name": "Read the report",
     "says": "Every step, how long it took, and the reason when something fails."
    },
    {
-    "at": 112.84,
+    "at": 112.7,
     "name": "Build the bot",
     "says": "One press more, and the bot is a folder of plain Python: one file for each step."
    }
