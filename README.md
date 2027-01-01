@@ -6,7 +6,7 @@ on a website or in a Windows program, plays it back and builds a Python bot that
 **See it:** [bdx.ydulaj.com](https://bdx.ydulaj.com) and [bdx.ydulaj.com/documentation](https://bdx.ydulaj.com/documentation). Until that domain is
 set up, the same pages are at [dulaj007.github.io/bdx-site](https://dulaj007.github.io/bdx-site/).
 
-![Show it once. Below the words, BDX’s window with a mouse on its big red button](public/social.jpg)
+![A scroll through the page: BDX takes the press on its red button, notes what happens on a website, lifts off its parts, and turns the job into a map and into code](docs/film.webp)
 
 ## What is on it
 
