@@ -1,6 +1,6 @@
 {
-  "version": "0.2.13",
-  "date": "2026-12-31",
-  "full": { "mb": 75, "url": "https://github.com/Dulaj007/bdx-app/releases/download/v0.2.13/bdx-0.2.13-windows-full.zip" },
-  "small": { "mb": 32, "url": "https://github.com/Dulaj007/bdx-app/releases/download/v0.2.13/bdx-0.2.13-windows.zip" }
+  "version": "0.2.14",
+  "date": "2027-01-01",
+  "full": { "mb": 75, "url": "https://github.com/Dulaj007/bdx-app/releases/download/v0.2.14/bdx-0.2.14-windows-full.zip" },
+  "small": { "mb": 32, "url": "https://github.com/Dulaj007/bdx-app/releases/download/v0.2.14/bdx-0.2.14-windows.zip" }
 }
